@@ -25,10 +25,16 @@ impl Plugin for CinemaPlugin {
     }
 }
 
+/// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL flows it makes.
+///
+/// Why: the SDP and the NMOS senders tag each flow with its app, its domain and the domain's shape.
+pub static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "CINEMA", model: "M419", domain: wbs_plugin::shape::Domain::Monitoring, flows: &["wbs-cinema-out"] };
+
 /// Registers the plugin, its signal path and its parameters, and starts the processor 3 s later (the MXL engine up).
 ///
 /// Why: the Tap host calls it at its start.
 pub fn plug() {
+    wbs_plugin::shape::declare(&APP);
     wbs_plugin::register(&CinemaPlugin);
     wbs_plugin::path::provide(hop);
     wbs_plugin::params::declare(params());
@@ -140,5 +146,12 @@ mod tests {
         set(&mut r, serde_json::json!({"noise": "off"}));
         let h = path(&r);
         assert!(h.idle && h.inputs.is_empty(), "nothing left: idle {h:?}");
+    }
+
+    #[test]
+    fn declares_itself() {
+        wbs_plugin::shape::declare(&super::APP);
+        let a = wbs_plugin::shape::app_of("wbs-cinema-out").expect("wbs-cinema-out has its app");
+        assert_eq!((a.name, a.domain), ("CINEMA", wbs_plugin::shape::Domain::Monitoring));
     }
 }
