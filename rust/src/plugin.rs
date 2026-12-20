@@ -21,13 +21,13 @@ impl Plugin for CinemaPlugin {
         (path == "/api/cinema").then(|| Ok(json_reply(&crate::status())))
     }
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/cinema").then(|| loads_obj(body).and_then(|d| crate::post(&d)).map(|v| json_reply(&v)))
+        (path == "/api/cinema").then(|| loads_obj(body).and_then(|body| crate::post(&body)).map(|reply| json_reply(&reply)))
     }
 }
 
-/// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL flows it makes.
+/// The application, as it declares itself (wbs_plugin::shape): its name, model, domain and the MXL (Media eXchange Layer) flows it makes.
 ///
-/// Why: the SDP and the NMOS senders tag each flow with its app, its domain and the domain's shape.
+/// Why: the SDP (Session Description Protocol) and the NMOS (Networked Media Open Specifications) senders tag each flow with its app, its domain and the domain's shape.
 pub static APP: wbs_plugin::shape::App = wbs_plugin::shape::App { name: "CINEMA", model: "M419", domain: wbs_plugin::shape::Domain::Monitoring, flows: &["wbs-cinema-out"] };
 
 /// Registers the plugin, its signal path and its parameters, and starts the processor 3 s later (the MXL engine up).
@@ -52,65 +52,65 @@ fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
     hop_in(&crate::status())
 }
 
-/// Gives the hop of the output from the state `st` (the GET /api/cinema body). Why: `hop` reads the live rack, the
+/// Gives the hop of the output from the state `state` (the GET /api/cinema body). Why: `hop` reads the live rack, the
 /// tests a rack of their own.
-fn hop_in(st: &serde_json::Value) -> Option<wbs_plugin::path::Hop> {
+fn hop_in(state: &serde_json::Value) -> Option<wbs_plugin::path::Hop> {
     use wbs_plugin::path::Hop;
-    let f = st["input"]["flow"].as_str().unwrap_or("").to_string();
-    let mode = st["mode"].as_str().unwrap_or("").to_uppercase();
-    let format = st["format"].as_str().unwrap_or("5.1").to_string();
-    let noise = st["noise"].as_str().unwrap_or("off").to_string();
-    let mut h = Hop::new();
-    if f.is_empty() && noise == "off" {
-        return Some(h.step("M419: no input").idle());
+    let flow_id = state["input"]["flow"].as_str().unwrap_or("").to_string();
+    let mode = state["mode"].as_str().unwrap_or("").to_uppercase();
+    let format = state["format"].as_str().unwrap_or("5.1").to_string();
+    let noise = state["noise"].as_str().unwrap_or("off").to_string();
+    let mut hop = Hop::new();
+    if flow_id.is_empty() && noise == "off" {
+        return Some(hop.step("M419: no input").idle());
     }
-    if !f.is_empty() {
-        h = h.flow(f);
+    if !flow_id.is_empty() {
+        hop = hop.flow(flow_id);
     }
-    h = h.step(format!("M419 {mode} to {format}"));
+    hop = hop.step(format!("M419 {mode} to {format}"));
     if noise != "off" {
-        h = h.step(format!("PINK NOISE on {}", noise.to_uppercase()));
+        hop = hop.step(format!("PINK NOISE on {}", noise.to_uppercase()));
     }
-    Some(h.step("M419 B-chain (31 bands per output), DELAY, LEVEL, MUTE"))
+    Some(hop.step("M419 B-chain (31 bands per output), DELAY, LEVEL, MUTE"))
 }
 
 /// Gives the parameters: the input, MODE, SURROUND DELAY, NOISE and its level, each output's LEVEL, DELAY and MUTE, the FORMAT. Why:
-/// IS-12, IS-07, RPC, the Stream Deck and LOGIC reach every control (the B-chain's 186 bands are the face's).
+/// IS-12, IS-07, RPC (Remote Procedure Call), the Stream Deck and LOGIC reach every control (the B-chain's 186 bands are the face's).
 pub fn params() -> Vec<wbs_plugin::params::Param> {
     use wbs_plugin::params::Param;
-    const M: &str = "cinema";
-    const A: &str = "/api/cinema";
-    let mut v = vec![
-        Param::text(M, "cinema/input", "M419 · INPUT").read(A, "/input/flow").write(A, r#"{"flow": $v}"#).on_air(),
-        Param::options(M, "cinema/mode", "M419 · MODE", &["passive", "steered", "through"]).read(A, "/mode").write(A, r#"{"mode": $v}"#).on_air(),
-        Param::number(M, "cinema/surround", "M419 · SURROUND DELAY", 0.0, crate::MAX_DELAY_MS, "ms", 0.5).read(A, "/surround_ms").write(A, r#"{"surround_ms": $v}"#),
-        Param::options(M, "cinema/format", "M419 · FORMAT", &crate::Format::ALL.map(crate::Format::word)).read(A, "/format").write(A, r#"{"format": $v}"#).on_air(),
-        Param::options(M, "cinema/noise", "M419 · PINK NOISE", &["off", "L", "R", "C", "LFE1", "LSS", "RSS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR", "LFE2", "cycle"]).read(A, "/noise").write(A, r#"{"noise": $v}"#).on_air(),
-        Param::number(M, "cinema/noise_level", "M419 · NOISE LEVEL", -60.0, 0.0, "dBFS", 0.5).read(A, "/noise_db").write(A, r#"{"noise_db": $v}"#),
+    const MODULE: &str = "cinema";
+    const API_PATH: &str = "/api/cinema";
+    let mut parameters = vec![
+        Param::text(MODULE, "cinema/input", "M419 · INPUT").read(API_PATH, "/input/flow").write(API_PATH, r#"{"flow": $v}"#).on_air(),
+        Param::options(MODULE, "cinema/mode", "M419 · MODE", &["passive", "steered", "through"]).read(API_PATH, "/mode").write(API_PATH, r#"{"mode": $v}"#).on_air(),
+        Param::number(MODULE, "cinema/surround", "M419 · SURROUND DELAY", 0.0, crate::MAXIMUM_SURROUND_DELAY_MILLISECONDS, "ms", 0.5).read(API_PATH, "/surround_ms").write(API_PATH, r#"{"surround_ms": $v}"#),
+        Param::options(MODULE, "cinema/format", "M419 · FORMAT", &crate::Format::ALL.map(crate::Format::word)).read(API_PATH, "/format").write(API_PATH, r#"{"format": $v}"#).on_air(),
+        Param::options(MODULE, "cinema/noise", "M419 · PINK NOISE", &["off", "L", "R", "C", "LFE1", "LSS", "RSS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR", "LFE2", "cycle"]).read(API_PATH, "/noise").write(API_PATH, r#"{"noise": $v}"#).on_air(),
+        Param::number(MODULE, "cinema/noise_level", "M419 · NOISE LEVEL", -60.0, 0.0, "dBFS", 0.5).read(API_PATH, "/noise_db").write(API_PATH, r#"{"noise_db": $v}"#),
     ];
-    for (c, n) in crate::CHANNELS.iter().enumerate() {
-        v.push(Param::number(M, format!("cinema/{}/level", n.to_lowercase()), format!("M419 {n} · LEVEL"), -40.0, 12.0, "dB", 0.5).read(A, format!("/level_db/{c}")).write(A, format!(r#"{{"level_db": {{"{n}": $v}}}}"#)).on_air());
-        v.push(Param::number(M, format!("cinema/{}/delay", n.to_lowercase()), format!("M419 {n} · DELAY"), 0.0, crate::MAX_OUT_DELAY_MS, "ms", 0.1).read(A, format!("/delay_ms/{c}")).write(A, format!(r#"{{"delay_ms": {{"{n}": $v}}}}"#)));
-        v.push(Param::boolean(M, format!("cinema/{}/mute", n.to_lowercase()), format!("M419 {n} · MUTE")).read(A, format!("/mute/{c}")).write(A, format!(r#"{{"mute": {{"{n}": $v}}}}"#)).on_air());
+    for (output, name) in crate::CHANNELS.iter().enumerate() {
+        parameters.push(Param::number(MODULE, format!("cinema/{}/level", name.to_lowercase()), format!("M419 {name} · LEVEL"), -40.0, 12.0, "dB", 0.5).read(API_PATH, format!("/level_db/{output}")).write(API_PATH, format!(r#"{{"level_db": {{"{name}": $v}}}}"#)).on_air());
+        parameters.push(Param::number(MODULE, format!("cinema/{}/delay", name.to_lowercase()), format!("M419 {name} · DELAY"), 0.0, crate::MAXIMUM_OUTPUT_DELAY_MILLISECONDS, "ms", 0.1).read(API_PATH, format!("/delay_ms/{output}")).write(API_PATH, format!(r#"{{"delay_ms": {{"{name}": $v}}}}"#)));
+        parameters.push(Param::boolean(MODULE, format!("cinema/{}/mute", name.to_lowercase()), format!("M419 {name} · MUTE")).read(API_PATH, format!("/mute/{output}")).write(API_PATH, format!(r#"{{"mute": {{"{name}": $v}}}}"#)).on_air());
     }
-    v
+    parameters
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
     fn every_parameter_reads_a_value_and_its_body_parses() {
-        let st = crate::status();
-        for p in super::params() {
-            if let Some((_, ptr)) = p.get.as_ref() {
-                assert!(st.pointer(ptr).is_some(), "{} reads nothing at {ptr}", p.path);
+        let state = crate::status();
+        for parameter in super::params() {
+            if let Some((_, ptr)) = parameter.get.as_ref() {
+                assert!(state.pointer(ptr).is_some(), "{} reads nothing at {ptr}", parameter.path);
             }
-            let probe = match &p.kind {
+            let probe = match &parameter.kind {
                 wbs_plugin::params::Kind::Enum(o) => serde_json::json!(o[0]),
                 wbs_plugin::params::Kind::Text => serde_json::json!(""),
                 _ => serde_json::json!(0),
             };
-            p.body(&probe).unwrap_or_else(|e| panic!("{e}"));
+            parameter.body(&probe).unwrap_or_else(|error| panic!("{error}"));
         }
     }
 
@@ -119,39 +119,39 @@ mod tests {
     #[test]
     fn the_path_follows_its_source() {
         use wbs_plugin::path::Input;
-        let mut r = crate::Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, s: crate::Settings::default(), out_peak: [0.0; crate::N], steer: [0.0; 4], error: String::new() };
-        let set = |r: &mut crate::Rack, v: serde_json::Value| {
-            crate::apply(r, v.as_object().unwrap()).unwrap();
+        let mut rack = crate::Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, settings: crate::Settings::default(), out_peak: [0.0; crate::CHANNEL_COUNT], steer: [0.0; 4], error: String::new() };
+        let set = |rack: &mut crate::Rack, reply: serde_json::Value| {
+            crate::apply(rack, reply.as_object().unwrap()).unwrap();
         };
-        let path = |r: &crate::Rack| super::hop_in(&crate::status_of(r)).unwrap();
-        let h = path(&r);
-        assert!(h.idle && h.inputs.is_empty(), "no input: idle {h:?}");
+        let path = |rack: &crate::Rack| super::hop_in(&crate::status_of(rack)).unwrap();
+        let hop = path(&rack);
+        assert!(hop.idle && hop.inputs.is_empty(), "no input: idle {hop:?}");
         // an input added
-        set(&mut r, serde_json::json!({"flow": "wbs-router-out1"}));
-        let h = path(&r);
-        assert!(!h.idle && h.inputs.contains(&Input::Flow("wbs-router-out1".into())), "the input added: {h:?}");
+        set(&mut rack, serde_json::json!({"flow": "wbs-router-out1"}));
+        let hop = path(&rack);
+        assert!(!hop.idle && hop.inputs.contains(&Input::Flow("wbs-router-out1".into())), "the input added: {hop:?}");
         // the MODE and FORMAT show
-        set(&mut r, serde_json::json!({"mode": "passive", "format": "7.1.4"}));
-        let w = format!("{:?}", path(&r));
-        assert!(w.contains("M419 PASSIVE to 7.1.4"), "mode and format: {w}");
+        set(&mut rack, serde_json::json!({"mode": "passive", "format": "7.1.4"}));
+        let path_text = format!("{:?}", path(&rack));
+        assert!(path_text.contains("M419 PASSIVE to 7.1.4"), "mode and format: {path_text}");
         // the pink noise added
-        set(&mut r, serde_json::json!({"noise": "C"}));
-        let w = format!("{:?}", path(&r));
-        assert!(w.contains("PINK NOISE on C"), "noise on C: {w}");
+        set(&mut rack, serde_json::json!({"noise": "C"}));
+        let path_text = format!("{:?}", path(&rack));
+        assert!(path_text.contains("PINK NOISE on C"), "noise on C: {path_text}");
         // the input taken: the noise alone still plays
-        set(&mut r, serde_json::json!({"flow": ""}));
-        let h = path(&r);
-        assert!(!h.idle && h.inputs.is_empty() && format!("{h:?}").contains("PINK NOISE"), "noise alone: {h:?}");
+        set(&mut rack, serde_json::json!({"flow": ""}));
+        let hop = path(&rack);
+        assert!(!hop.idle && hop.inputs.is_empty() && format!("{hop:?}").contains("PINK NOISE"), "noise alone: {hop:?}");
         // the noise taken too: idle again
-        set(&mut r, serde_json::json!({"noise": "off"}));
-        let h = path(&r);
-        assert!(h.idle && h.inputs.is_empty(), "nothing left: idle {h:?}");
+        set(&mut rack, serde_json::json!({"noise": "off"}));
+        let hop = path(&rack);
+        assert!(hop.idle && hop.inputs.is_empty(), "nothing left: idle {hop:?}");
     }
 
     #[test]
     fn declares_itself() {
         wbs_plugin::shape::declare(&super::APP);
-        let a = wbs_plugin::shape::app_of("wbs-cinema-out").expect("wbs-cinema-out has its app");
-        assert_eq!((a.name, a.domain), ("CINEMA", wbs_plugin::shape::Domain::Monitoring));
+        let app = wbs_plugin::shape::app_of("wbs-cinema-out").expect("wbs-cinema-out has its app");
+        assert_eq!((app.name, app.domain), ("CINEMA", wbs_plugin::shape::Domain::Monitoring));
     }
 }
