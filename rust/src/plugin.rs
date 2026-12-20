@@ -40,11 +40,16 @@ pub fn plug() {
 
 /// Gives the hop of the output flow: the input, the decoder and the B-chain. Why: the signal map traces it.
 fn hop(flow: &str) -> Option<wbs_plugin::path::Hop> {
-    use wbs_plugin::path::Hop;
     if flow != crate::OUT_FLOW {
         return None;
     }
-    let st = crate::status();
+    hop_in(&crate::status())
+}
+
+/// Gives the hop of the output from the state `st` (the GET /api/cinema body). Why: `hop` reads the live rack, the
+/// tests a rack of their own.
+fn hop_in(st: &serde_json::Value) -> Option<wbs_plugin::path::Hop> {
+    use wbs_plugin::path::Hop;
     let f = st["input"]["flow"].as_str().unwrap_or("").to_string();
     let mode = st["mode"].as_str().unwrap_or("").to_uppercase();
     let format = st["format"].as_str().unwrap_or("5.1").to_string();
@@ -101,5 +106,39 @@ mod tests {
             };
             p.body(&probe).unwrap_or_else(|e| panic!("{e}"));
         }
+    }
+
+    /// The path of the output follows its source: the input, the pink noise, the MODE and the FORMAT (the SDP
+    /// contract, host/tests/sdp_paths.rs: a=x-wbs-path must change with them).
+    #[test]
+    fn the_path_follows_its_source() {
+        use wbs_plugin::path::Input;
+        let mut r = crate::Rack { flow: String::new(), label: String::new(), channels: 0, in_peak: 0.0, s: crate::Settings::default(), out_peak: [0.0; crate::N], steer: [0.0; 4], error: String::new() };
+        let set = |r: &mut crate::Rack, v: serde_json::Value| {
+            crate::apply(r, v.as_object().unwrap()).unwrap();
+        };
+        let path = |r: &crate::Rack| super::hop_in(&crate::status_of(r)).unwrap();
+        let h = path(&r);
+        assert!(h.idle && h.inputs.is_empty(), "no input: idle {h:?}");
+        // an input added
+        set(&mut r, serde_json::json!({"flow": "wbs-router-out1"}));
+        let h = path(&r);
+        assert!(!h.idle && h.inputs.contains(&Input::Flow("wbs-router-out1".into())), "the input added: {h:?}");
+        // the MODE and FORMAT show
+        set(&mut r, serde_json::json!({"mode": "passive", "format": "7.1.4"}));
+        let w = format!("{:?}", path(&r));
+        assert!(w.contains("M419 PASSIVE to 7.1.4"), "mode and format: {w}");
+        // the pink noise added
+        set(&mut r, serde_json::json!({"noise": "C"}));
+        let w = format!("{:?}", path(&r));
+        assert!(w.contains("PINK NOISE on C"), "noise on C: {w}");
+        // the input taken: the noise alone still plays
+        set(&mut r, serde_json::json!({"flow": ""}));
+        let h = path(&r);
+        assert!(!h.idle && h.inputs.is_empty() && format!("{h:?}").contains("PINK NOISE"), "noise alone: {h:?}");
+        // the noise taken too: idle again
+        set(&mut r, serde_json::json!({"noise": "off"}));
+        let h = path(&r);
+        assert!(h.idle && h.inputs.is_empty(), "nothing left: idle {h:?}");
     }
 }

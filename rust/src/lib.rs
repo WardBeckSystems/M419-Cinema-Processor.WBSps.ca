@@ -85,7 +85,11 @@ fn channel(k: &str) -> Result<usize, String> {
 
 /// Gives the body of GET /api/cinema. Why: the face, the parameters and the signal path read it.
 pub fn status() -> Value {
-    let r = lock(rack());
+    status_of(&lock(rack()))
+}
+
+/// Gives the GET /api/cinema body of rack `r`. Why: `status` gives the live rack's, the tests a rack of their own.
+pub(crate) fn status_of(r: &Rack) -> Value {
     let eq: Map<String, Value> = CHANNELS.iter().enumerate().map(|(c, n)| (n.to_string(), json!(r.s.eq[c].to_vec()))).collect();
     json!({
         "input": {"flow": r.flow, "label": r.label, "channels": r.channels, "dbfs": db(r.in_peak as f64)},
