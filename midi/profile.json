@@ -1,0 +1,361 @@
+{
+  "midi_ci_version": 2,
+  "status": "draft",
+  "profile_messages": {
+    "20": "Profile Inquiry",
+    "21": "Reply to Profile Inquiry",
+    "22": "Set Profile On",
+    "23": "Set Profile Off",
+    "24": "Profile Enabled Report",
+    "25": "Profile Disabled Report"
+  },
+  "models": [
+    "M419"
+  ],
+  "names": [
+    "Cinema Processor",
+    "Cinema Processor Outputs"
+  ],
+  "devices": [
+    {
+      "plugin": "cinema",
+      "bucket": "MONITORING",
+      "bucket_identifier": 9,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "09",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "State"
+      ],
+      "parameters": [
+        {
+          "path": "cinema/c/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/c/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/c/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/format",
+          "kind": "enum",
+          "options": [
+            "5.1",
+            "7.1",
+            "5.1.4",
+            "7.1.4",
+            "7.2.4"
+          ]
+        },
+        {
+          "path": "cinema/input",
+          "kind": "text"
+        },
+        {
+          "path": "cinema/l/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/l/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/l/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/lfe1/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/lfe1/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/lfe1/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/lfe2/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/lfe2/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/lfe2/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/lrs/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/lrs/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/lrs/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/lss/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/lss/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/lss/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/ltf/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/ltf/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/ltf/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/ltr/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/ltr/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/ltr/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/mode",
+          "kind": "enum",
+          "options": [
+            "passive",
+            "steered",
+            "through"
+          ]
+        },
+        {
+          "path": "cinema/noise",
+          "kind": "enum",
+          "options": [
+            "off",
+            "L",
+            "R",
+            "C",
+            "LFE1",
+            "LSS",
+            "RSS",
+            "LRS",
+            "RRS",
+            "LTF",
+            "RTF",
+            "LTR",
+            "RTR",
+            "LFE2",
+            "cycle"
+          ]
+        },
+        {
+          "path": "cinema/noise_level",
+          "kind": "number",
+          "min": -60.0,
+          "max": 0.0,
+          "step": 0.5,
+          "unit": "dBFS"
+        },
+        {
+          "path": "cinema/r/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/r/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/r/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/rrs/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/rrs/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/rrs/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/rss/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/rss/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/rss/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/rtf/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/rtf/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/rtf/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/rtr/delay",
+          "kind": "number",
+          "min": 0.0,
+          "max": 50.0,
+          "step": 0.1,
+          "unit": "ms"
+        },
+        {
+          "path": "cinema/rtr/level",
+          "kind": "number",
+          "min": -40.0,
+          "max": 12.0,
+          "step": 0.5,
+          "unit": "dB"
+        },
+        {
+          "path": "cinema/rtr/mute",
+          "kind": "bool"
+        },
+        {
+          "path": "cinema/surround",
+          "kind": "number",
+          "min": 0.0,
+          "max": 30.0,
+          "step": 0.5,
+          "unit": "ms"
+        }
+      ]
+    }
+  ]
+}
