@@ -65,7 +65,7 @@ export const fresh = (): CinemaState => ({
 
 /** The state, its poll and its changes. Why: one client for the rack. */
 class CinemaClient {
-  m: CinemaState = fresh();
+  state: CinemaState = fresh();
   online = false;
   private shape = '';
   private shapeListeners = new Set<() => void>();
@@ -86,15 +86,15 @@ class CinemaClient {
     this.busy = true;
     try {
       const reply = (await (await fetch(`${DAEMON}/api/cinema`, { cache: 'no-store' })).json()) as Partial<CinemaState>;
-      this.m = { ...fresh(), ...reply } as CinemaState;
+      this.state = { ...fresh(), ...reply } as CinemaState;
       this.online = true;
     } catch {
-      if (this.online || !this.shape) { this.online = false; this.m = fresh(); this.shape = 'off'; this.shapeListeners.forEach((listener) => listener()); }
+      if (this.online || !this.shape) { this.online = false; this.state = fresh(); this.shape = 'off'; this.shapeListeners.forEach((listener) => listener()); }
       return;
     } finally {
       this.busy = false;
     }
-    const { input, output, steer, ...rest } = this.m;
+    const { input, output, steer, ...rest } = this.state;
     const shape = JSON.stringify([input.flow, input.label, input.channels, rest]);
     void output; void steer;
     if (shape !== this.shape) { this.shape = shape; this.shapeListeners.forEach((listener) => listener()); }

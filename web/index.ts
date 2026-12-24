@@ -78,13 +78,13 @@ const MODULE_ID = 'M419';
 /** The states of the PINK NOISE ring: OFF, each output the FORMAT plays (the room's order), CYCLE. Why: a ring, not 15 keys (setting rings). */
 const noiseOptions = (): StepOpt[] => [
   ['off', 'OFF', 'PINK NOISE off', ['OFF', 'NOISE']],
-  ...PAIRS.flat().filter((outputName) => plays(cinema.m.format, outputName)).map((outputName): StepOpt => [outputName, outputName, `PINK NOISE on ${outputName} alone`, [outputName, 'ALONE']]),
-  ['cycle', 'CYCLE', `PINK NOISE round the ${cinema.m.format} room's outputs, 4 s each`, ['CYCLE', 'ROUND']],
+  ...PAIRS.flat().filter((outputName) => plays(cinema.state.format, outputName)).map((outputName): StepOpt => [outputName, outputName, `PINK NOISE on ${outputName} alone`, [outputName, 'ALONE']]),
+  ['cycle', 'CYCLE', `PINK NOISE round the ${cinema.state.format} room's outputs, 4 s each`, ['CYCLE', 'ROUND']],
 ];
 
 /** The M419 module (two units). */
 function mainHtml(): string {
-  const state = cinema.m;
+  const state = cinema.state;
   const name = !cinema.online ? 'NO TAP' : state.input.flow ? (state.input.label || state.input.flow) : 'NO INPUT';
   const steer = ['L', 'R', 'C', 'S'].map((letter, steerIndex) => `<span class="cin-steer${(state.steer[steerIndex] ?? 0) > 0.5 ? ' lit' : ''}" title="steering ${letter}: ${Math.round((state.steer[steerIndex] ?? 0) * 100)} %">${letter}</span>`).join('');
   return `<section class="wbs-mod cin-mod cin-main${idle()}" data-rack-units="2" style="--rack-units:2" aria-label="M419 Cinema Processor">${top}
@@ -100,7 +100,7 @@ function mainHtml(): string {
 
 /** One output's column in its pair module: name, TRIM (user, 2026-12-18: "the levels here should be called Trims"), DELAY, the noise lamp, MUTE. */
 function outHtml(outputName: string): string {
-  const state = cinema.m, outputIndex = channelIndex(outputName);
+  const state = cinema.state, outputIndex = channelIndex(outputName);
   const noisy = state.noise.toUpperCase() === outputName;
   const on = plays(state.format, outputName);
   return `<div class="cin-out${on ? '' : ' cin-off'}" title="${escapeHtml(on ? outputName : `${outputName}: not in ${state.format} (silent)`)}">
@@ -179,7 +179,7 @@ export class CinemaView {
     if (this.held || document.querySelector('.dm-menu, .dm-kbd')) return;
     this.element.innerHTML = `<div class="wbs-bay ir-bay cin-bay">${mainHtml()}${PAIRS.map(pairHtml).join('')}${this.parts.map((part) => part.html()).join('')}</div>`;
     const noiseStep = this.element.querySelector('.dm-step[data-step="noise"]');
-    if (noiseStep) paintStep(noiseStep, noiseOptions(), cinema.m.noise.toUpperCase() === 'OFF' || cinema.m.noise === 'cycle' ? cinema.m.noise.toLowerCase() : cinema.m.noise.toUpperCase(), (value) => ({ 'cin-noise': value }), cinema.m.noise !== 'off');
+    if (noiseStep) paintStep(noiseStep, noiseOptions(), cinema.state.noise.toUpperCase() === 'OFF' || cinema.state.noise === 'cycle' ? cinema.state.noise.toLowerCase() : cinema.state.noise.toUpperCase(), (value) => ({ 'cin-noise': value }), cinema.state.noise !== 'off');
     // Wide pairs for C also (its channel on both bars, as POD22 draws a channel alone): a bar alone has no scale.
     this.pods = new Map([...this.element.querySelectorAll<HTMLElement>('[data-cin-bars]')].map((barsElement) => [barsElement.dataset.cinBars!, new Pod22Rack8(barsElement, 2, true)]));
     this.parts.forEach((part) => part.drawn?.(this.element));
@@ -188,12 +188,12 @@ export class CinemaView {
 
   /** Moves the input bar and the output meters (peaks of the last poll). */
   private levels(): void {
-    const inputLevel = cinema.online && cinema.m.input.flow ? cinema.m.input.dbfs : -120;
+    const inputLevel = cinema.online && cinema.state.input.flow ? cinema.state.input.dbfs : -120;
     this.element.querySelector<HTMLElement>('[data-cin-bar="in"]')?.style.setProperty('--lvl', Math.max(0, Math.min(1, (inputLevel + 60) / 60)).toFixed(3));
-    const outputLevels = CHANNELS.map((_, outputIndex) => cinema.m.output.dbfs[outputIndex] ?? -120);
+    const outputLevels = CHANNELS.map((_, outputIndex) => cinema.state.output.dbfs[outputIndex] ?? -120);
     const meterLevels = cinema.online ? { peak: outputLevels, rms: outputLevels } : null;
     this.pods.forEach((pod) => pod.render(meterLevels));
-    this.element.querySelectorAll<HTMLElement>('.cin-steer').forEach((lamp, steerIndex) => lamp.classList.toggle('lit', (cinema.m.steer[steerIndex] ?? 0) > 0.5));
+    this.element.querySelectorAll<HTMLElement>('.cin-steer').forEach((lamp, steerIndex) => lamp.classList.toggle('lit', (cinema.state.steer[steerIndex] ?? 0) > 0.5));
   }
 
   /** Turns the big NOISE LEVEL knob to place `place` (0 … 1): its art, its title, the Tap (about 15 a second; always when `done`). */
@@ -202,7 +202,7 @@ export class CinemaView {
     const knobElement = this.element.querySelector<HTMLElement>(`.ir-knob[data-ir-mod="${MODULE_ID}"]`);
     knobElement?.querySelectorAll('.ir-rot').forEach((rotor) => rotor.setAttribute('transform', `rotate(${(-150 + 300 * toT(NOISE_KNOB, level)).toFixed(1)})`));
     if (knobElement) { knobElement.title = `NOISE LEVEL ${level.toFixed(1)} dBFS`; knobElement.setAttribute('aria-valuenow', String(level)); }
-    cinema.m.noise_db = level;
+    cinema.state.noise_db = level;
     const now = performance.now();
     if (!done && now - (this.last.get('noise_db') ?? 0) < 66) return;
     this.last.set('noise_db', now);
@@ -217,7 +217,7 @@ export class CinemaView {
     if (!cinema.online) return;
     if (target.closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)) {
       this.held = true;
-      knobDragT(pointerEvent, target.closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)!, NOISE_KNOB, toT(NOISE_KNOB, cinema.m.noise_db), (place) => this.noiseTo(place, false), () => { this.held = false; this.noiseTo(toT(NOISE_KNOB, cinema.m.noise_db), true); });
+      knobDragT(pointerEvent, target.closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)!, NOISE_KNOB, toT(NOISE_KNOB, cinema.state.noise_db), (place) => this.noiseTo(place, false), () => { this.held = false; this.noiseTo(toT(NOISE_KNOB, cinema.state.noise_db), true); });
       return;
     }
     for (const part of this.parts) if (part.press?.(pointerEvent)) { this.held = true; return; }
@@ -229,7 +229,7 @@ export class CinemaView {
     if ((wheelEvent.target as HTMLElement).closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)) {
       wheelEvent.preventDefault();
       const delta = wheelT(wheelEvent, NOISE_KNOB);
-      if (delta) this.noiseTo(toT(NOISE_KNOB, cinema.m.noise_db) + delta, true);
+      if (delta) this.noiseTo(toT(NOISE_KNOB, cinema.state.noise_db) + delta, true);
       return;
     }
     for (const part of this.parts) if (part.wheel?.(wheelEvent)) return;
@@ -247,10 +247,10 @@ export class CinemaView {
     const out = /^(level|delay)_(\d+)$/.exec(knobKey);
     if (out) {
       const outputIndex = +out[2]!, field = out[1] === 'level' ? 'level_db' : 'delay_ms';
-      cinema.m[field][outputIndex] = value;
+      cinema.state[field][outputIndex] = value;
       cinema.set({ [field]: { [CHANNELS[outputIndex]!]: value } });
     } else {
-      (cinema.m as unknown as Record<string, number>)[knobKey] = value;
+      (cinema.state as unknown as Record<string, number>)[knobKey] = value;
       cinema.set({ [knobKey]: value });
     }
     if (done) this.render();
@@ -264,13 +264,13 @@ export class CinemaView {
     const target = event.target as HTMLElement;
     const at = (selector: string) => target.closest<HTMLElement>(selector);
     const mode = at('[data-cin-mode]');
-    if (mode) { cinema.m.mode = mode.dataset.cinMode as 'steered'; cinema.set({ mode: cinema.m.mode }); this.render(); return; }
+    if (mode) { cinema.state.mode = mode.dataset.cinMode as 'steered'; cinema.set({ mode: cinema.state.mode }); this.render(); return; }
     const formatKey = at('[data-cin-format]');
-    if (formatKey) { cinema.m.format = formatKey.dataset.cinFormat as '5.1'; cinema.set({ format: cinema.m.format }); this.render(); return; }
+    if (formatKey) { cinema.state.format = formatKey.dataset.cinFormat as '5.1'; cinema.set({ format: cinema.state.format }); this.render(); return; }
     const noiseKey = at('[data-cin-noise]');
-    if (noiseKey) { cinema.m.noise = noiseKey.dataset.cinNoise!; cinema.set({ noise: cinema.m.noise }); this.render(); return; }
+    if (noiseKey) { cinema.state.noise = noiseKey.dataset.cinNoise!; cinema.set({ noise: cinema.state.noise }); this.render(); return; }
     const muteKey = at('[data-cin-mute]');
-    if (muteKey) { const outputIndex = +muteKey.dataset.cinMute!; cinema.m.mute[outputIndex] = !cinema.m.mute[outputIndex]; cinema.set({ mute: { [CHANNELS[outputIndex]!]: cinema.m.mute[outputIndex] } }); this.render(); return; }
+    if (muteKey) { const outputIndex = +muteKey.dataset.cinMute!; cinema.state.mute[outputIndex] = !cinema.state.mute[outputIndex]; cinema.set({ mute: { [CHANNELS[outputIndex]!]: cinema.state.mute[outputIndex] } }); this.render(); return; }
     const inputScreen = at('[data-cin-in]');
     if (inputScreen) {
       event.preventDefault();
@@ -279,7 +279,7 @@ export class CinemaView {
       const choices: DotChoice[] = [{ value: '', label: 'NONE' }, ...racks.flows
         .filter((flow) => flow.id !== 'wbs-cinema-out' && flow.rate === 48000)
         .map((flow) => ({ value: flow.id, label: `${flow.label || flow.id} (${flow.channels})`, title: flow.id }))];
-      openDotMenu(inputScreen, choices, cinema.m.input.flow, (flowId) => cinema.set({ flow: flowId }), undefined, 'M419 input');
+      openDotMenu(inputScreen, choices, cinema.state.input.flow, (flowId) => cinema.set({ flow: flowId }), undefined, 'M419 input');
     }
   }
 }
