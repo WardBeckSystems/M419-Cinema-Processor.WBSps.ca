@@ -36,26 +36,29 @@ const MODEL = 'M419';
 const top = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>${MODEL}</span></div>`;
 /** ' ir-idle' without the Tap: the controls do nothing and the rack is dim. */
 const idle = (): string => (cinema.online ? '' : ' ir-idle');
-/** A knob angle (−135° … +135°) of `value` in `low` … `high`. */
-const knobAngle = (value: number, low: number, high: number): number => ((Math.max(low, Math.min(high, value)) - low) / (high - low)) * 270 - 135;
+/** The turns of a TRIM or DELAY knob from end to end. */
+const TURNS = 10;
+/**
+ * Gives the angle of a TRIM or DELAY knob: a continuous 10-turn pot, its pointer up at 0 (user, 2026-12-24: "this delay
+ * time should be a 10 turn pot ditoo all these trimmers and delays", "10 turn continuous turn pot").
+ */
+const knobAngle = (value: number, low: number, high: number): number => (Math.max(low, Math.min(high, value)) / (high - low)) * 360 * TURNS;
 /**
  * An Elma knob over a range input, its cap by the kind of parameter, as on every new DSP face (user, 2026-12-13: "give
  * the parameters coloured knob caps"): time yellow (SURROUND DELAY, each output's DELAY), level white (each output's TRIM).
  */
 /**
- * The silkscreen scale round a knob (user, 2026-12-18: "they should have lines", "on the silk screen"): 11 lines over its
- * 270° turn, and a long one at 0 decibels (unity) when the range holds it. One path; the ring is drawn once, it never moves.
+ * The silkscreen ring round a knob (user, 2026-12-18: "they should have lines", "on the silk screen"): a line each tenth
+ * of a turn, a long one at the top, where 0 is. The knob turns on past it, so the ring has no ends.
  */
-const silk = (low: number, high: number): string => {
+const SILK = (() => {
   const at = (degrees: number, radius: number) => { const radians = (degrees * Math.PI) / 180; return `${(radius * Math.sin(radians)).toFixed(2)} ${(-radius * Math.cos(radians)).toFixed(2)}`; };
-  let path = '';
-  for (let tick = 0; tick <= 10; tick++) { const angle = -135 + 27 * tick; path += `M${at(angle, 18)}L${at(angle, 20.5)}`; }
-  if (low < 0 && high > 0) { const angle = knobAngle(0, low, high); path += `M${at(angle, 17)}L${at(angle, 22)}`; }
+  const path = Array.from({ length: 10 }, (_, line) => `M${at(line * 36, 17)}L${at(line * 36, line ? 20 : 22)}`).join('');
   return `<svg class="cin-silk-ring" viewBox="-23 -23 46 46" aria-hidden="true"><path d="${path}"/></svg>`;
-};
+})();
 const knob = (key: string, value: number, low: number, high: number, step: number, label: string, cap: 'yellow' | 'white'): string =>
-  `<div class="cin-knob"><div class="cin-dial">${silk(low, high)}<div class="wr-pan" style="--rot:${knobAngle(value, low, high)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
-    <input type="range" class="wr-mix-pan" data-cin-knob="${key}" min="${low}" max="${high}" step="${step}" value="${value}" aria-label="${label}" title="${label} (double-click: default)"${cinema.online ? '' : ' disabled'}></div></div>
+  `<div class="cin-knob"><div class="cin-dial">${SILK}<div class="wr-pan" style="--rot:${knobAngle(value, low, high)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
+    <input type="range" class="wr-mix-pan" data-cin-knob="${key}" data-turns="${TURNS}" min="${low}" max="${high}" step="${step}" value="${value}" aria-label="${label}" title="${label} (double-click: default)"${cinema.online ? '' : ' disabled'}></div></div>
     <span class="cin-lbl">${label}</span></div>`;
 /** A key: lit when `on`. */
 const key = (attribute: string, label: string, on: boolean, title: string, red = false): string =>
