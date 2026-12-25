@@ -83,7 +83,7 @@ the pink noise is always off.
 | NOISE LEVEL | −60 … 0 dBFS RMS | the noise's level |
 | B-CHAIN | 31 third-octave bands, ±12 dB | per output, on the [M419B B-Chain EQ](https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca) beside it (crate `wbs-bchain`) |
 | DELAY | 0 … 50 ms | per output: the room's alignment |
-| TRIM, MUTE | −40 … +12 dB | per output |
+| TRIM, MUTE | −40 … +12 dB | per output (the API and the parameter name the TRIM `level`) |
 
 The four steering lamps (L R C S) show where the decoder hears the sound.
 
@@ -154,6 +154,26 @@ The Tap answers on `http://localhost:8467`. The answers below are from a Tap wit
 ```
 <!-- /made:api -->
 
+### POST fields
+
+Send one or more of these fields. The Tap examines the full body first. A bad field changes nothing.
+
+| Field | Value |
+|---|---|
+| `flow` | an MXL (Media eXchange Layer) flow identifier; `""` for no input |
+| `mode` | `passive`, `steered`, `through` |
+| `format` | `5.1`, `7.1`, `5.1.4`, `7.1.4`, `7.2.4` |
+| `surround_ms` | 0 … 30 |
+| `noise` | `off`, `cycle`, or an output name (for example `LFE1`) |
+| `noise_db` | −60 … 0 |
+| `eq` | `{output: [31 values in dB]}` or `{output: {band 1 … 31: dB}}`, ±12 dB |
+| `level_db` | `{output: dB}`, −40 … 12 (the TRIM knobs) |
+| `delay_ms` | `{output: milliseconds}`, 0 … 50 |
+| `mute` | `{output: true or false}` |
+| `flat` | an output name or `all`: sets its B-chain to 0 dB |
+
+The Tap saves the settings in `cinema.json` beside its log.
+
 ## Parameters
 
 <!-- made:params -->
@@ -222,38 +242,38 @@ Crate [`wbs-cinema`](https://github.com/WardBeckSystems/M419-Cinema-Processor.WB
 
 | Public item | What it does |
 |---|---|
-| `const N: usize = 13` (`decoder`) | The number of outputs. |
-| `const CHANNELS: [&str; N] = ["L", "R", "C", "LFE1", "LSS", "RSS", "LRS" …` (`decoder`) | The thirteen outputs, in the order of the flow. |
-| `const MAX_DELAY_MS: f64 = 30.0` (`decoder`) | The longest surround delay, ms. |
-| `const MAX_OUT_DELAY_MS: f64 = 50.0` (`decoder`) | The longest output DELAY, ms. |
-| `fn channel_of(k: &str) -> Option<usize>` (`decoder`) | Gives the output index of a name (any case; the 5.1 names LFE, LS, RS too). |
+| `const CHANNEL_COUNT: usize = 13` (`decoder`) | The number of outputs. |
+| `const CHANNELS: [&str; CHANNEL_COUNT] = ["L", "R", "C", "LFE1", "LSS", "RSS" …` (`decoder`) | The thirteen outputs, in the order of the flow. |
+| `const MAXIMUM_SURROUND_DELAY_MILLISECONDS: f64 = 30.0` (`decoder`) | The longest surround delay, milliseconds. |
+| `const MAXIMUM_OUTPUT_DELAY_MILLISECONDS: f64 = 50.0` (`decoder`) | The longest output DELAY, milliseconds. |
+| `fn channel_of(name: &str) -> Option<usize>` (`decoder`) | Gives the output index of a name (any case; the 5.1 names LFE, LS, RS too). |
 | `enum Format` (`decoder`) | The loudspeaker layouts. |
 | `const ALL: [Format; 5] = [Format::F51, Format::F71, Format::F514, Format::F714 …` (`decoder`, `Format`) | All, smallest first. |
 | `fn word(self) -> &'static str` (`decoder`, `Format`) | The word of the API. |
-| `fn from_word(w: &str) -> Option<Format>` (`decoder`, `Format`) | Reads a word. |
+| `fn from_word(word: &str) -> Option<Format>` (`decoder`, `Format`) | Reads a word. |
 | `fn rears(self) -> bool` (`decoder`, `Format`) | True when the layout has rear surrounds. |
 | `fn heights(self) -> bool` (`decoder`, `Format`) | True when the layout has the four heights. |
 | `fn lfe2(self) -> bool` (`decoder`, `Format`) | True when the layout has the second LFE. |
-| `fn has(self, c: usize) -> bool` (`decoder`, `Format`) | True when output `c` plays in this layout. |
-| `fn of_width(n: usize) -> Option<Format>` (`decoder`, `Format`) | The layout of a THROUGH input of `n` channels (6, 8, 10, 12, 13). |
-| `fn fit(y: &mut [f64; N], from: Format, to: Format)` (`decoder`) | Fits `y` (laid out as `from`) to the layout `to`: the folds down, then the shares up. |
+| `fn has(self, output: usize) -> bool` (`decoder`, `Format`) | True when output `output` plays in this layout. |
+| `fn of_width(channel_count: usize) -> Option<Format>` (`decoder`, `Format`) | The layout of a THROUGH input of `channel_count` channels (6, 8, 10, 12, 13). |
+| `fn fit(outputs: &mut [f64; CHANNEL_COUNT], from: Format, to: Format)` (`decoder`) | Fits `outputs` (laid out as `from`) to the layout `to`: the folds down, then the shares up. |
 | `enum Mode` (`decoder`) | How the input becomes the room's layout. |
 | `fn word(self) -> &'static str` (`decoder`, `Mode`) | The word of the API. |
-| `fn from_word(w: &str) -> Option<Mode>` (`decoder`, `Mode`) | Reads a word. |
+| `fn from_word(word: &str) -> Option<Mode>` (`decoder`, `Mode`) | Reads a word. |
 | `enum Noise` (`decoder`) | The pink noise: off, on one output, or stepping round the outputs the FORMAT plays (each NOISE_STEP_S). |
-| `const NOISE_STEP_S: f64 = 4.0` (`decoder`) | How long the cycling noise stays on each output, s. |
+| `const NOISE_STEP_SECONDS: f64 = 4.0` (`decoder`) | How long the cycling noise stays on each output, s. |
 | `struct Settings` (`decoder`) | The settings of the processor. |
 | `struct Cinema` (`decoder`) | The processor: the settings, the filters, the surround line, the output lines and the steering state. |
-| `fn new(s: Settings, rate: u32) -> Cinema` (`decoder`, `Cinema`) | Makes a processor with `s` at `rate`. |
+| `fn new(settings: Settings, rate: u32) -> Cinema` (`decoder`, `Cinema`) | Makes a processor with `settings` at `rate`. |
 | `fn apply(&mut self)` (`decoder`, `Cinema`) | Takes new settings into the B-chain. |
-| `fn eq_db(&self, ch: usize, hz: f64) -> f64` (`decoder`, `Cinema`) | Gives the B-chain's response of output `ch` at `hz`, dB. |
-| `fn process(&mut self, rate: u32, input: &[Vec<f64>], n: usize, out: &mut [Vec<f64>; N])` (`decoder`, `Cinema`) | Processes one block: `input` planar (2 channels: Lt Rt; 1: mono into C; 6 / 8 / 10 / 12 / 13: a 5.1 … 7.2.4 for THROUGH), `out` thirteen planar channels of `n` … |
+| `fn equaliser_decibels(&self, output: usize, frequency_hertz: f64) -> f64` (`decoder`, `Cinema`) | Gives the B-chain's response of output `output` at `frequency_hertz`, decibels. |
+| `fn process(&mut self, rate: u32, input: &[Vec<f64>], frame_count: usize, out: &mut [Vec<f64>; CHANNEL_COUNT])` (`decoder`, `Cinema`) | Processes one block: `input` planar (2 channels: Left total Right total; 1: mono into C; 6 / 8 / 10 / 12 / 13: a 5.1 … 7.2.4 for THROUGH), `out` thirteen … |
 | `fn plug()` | Registers the plugin, its signal path and its parameters, and starts the processor 3 s later (the MXL engine up). |
 | `const OUT_FLOW: &str = "wbs-cinema-out"` | The output flow. |
 | `const RATE: u32 = 48000` | The rate the processor runs at. |
 | `fn status() -> Value` | Gives the body of GET /api/cinema. |
 | `fn devices() -> Vec<wbs_plugin::Device>` | Gives the devices: the input and the 13-channel output (the FORMAT's outputs play). |
-| `fn post(d: &Map<String, Value>) -> Result<Value, String>` | POST /api/cinema: applies the change, saves and gives the status. |
+| `fn post(body: &Map<String, Value>) -> Result<Value, String>` | POST /api/cinema: applies the change, saves and gives the status. |
 | `fn start()` | Starts the processor once: restores cinema.json, starts the worker. |
 
 </details>
@@ -263,11 +283,11 @@ Crate [`wbs-cinema`](https://github.com/WardBeckSystems/M419-Cinema-Processor.WB
 | Export | File | What it is |
 |---|---|---|
 | `const CHANNELS` | [web/cinema.ts](web/cinema.ts) | The thirteen outputs, in the order of the flow (rust/src/decoder.rs CHANNELS): the first 6 a 5.1, the first 8 a 7.1, the first 12 a 7.1.4, LFE2 last. |
-| `const N` | [web/cinema.ts](web/cinema.ts) | The number of outputs. |
+| `const CHANNEL_COUNT` | [web/cinema.ts](web/cinema.ts) | The number of outputs. |
 | `const PAIRS` | [web/cinema.ts](web/cinema.ts) | The output modules, in the room's order, in pairs as the meters are (meters in pairs). |
-| `const chIndex` | [web/cinema.ts](web/cinema.ts) | The index of output `n` in the flow. |
+| `const channelIndex` | [web/cinema.ts](web/cinema.ts) | The index of output `name` in the flow. |
 | `const FORMATS` | [web/cinema.ts](web/cinema.ts) | The room layouts (rust Format), smallest first. |
-| `const plays` | [web/cinema.ts](web/cinema.ts) | True when layout `f` plays output `n`. |
+| `const plays` | [web/cinema.ts](web/cinema.ts) | True when layout `format` plays output `outputName`. |
 | `const BANDS` | [web/cinema.ts](web/cinema.ts) | The B-chain's bands, gain range, the surround delay's top, the output delay's top. |
 | `const CENTRES` | [web/cinema.ts](web/cinema.ts) | The third-octave centres (the Tap sends them too). |
 | `const fresh` | [web/cinema.ts](web/cinema.ts) | Gives the bucket before the first reply. |
@@ -276,7 +296,7 @@ Crate [`wbs-cinema`](https://github.com/WardBeckSystems/M419-Cinema-Processor.WB
 
 `data-*` handles (the code looks for them): `data-cin-bar`, `data-cin-bars`, `data-cin-format`, `data-cin-in`, `data-cin-knob`, `data-cin-mode`, `data-cin-mute`, `data-cin-noise`, `data-ir-mod`, `data-step`.
 
-`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-meter-ch`, `data-rack-units`, `data-title`.
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-meter-ch`, `data-rack-units`, `data-title`, `data-turns`.
 <!-- /made:hooks -->
 
 ## Build with it
@@ -292,18 +312,18 @@ wbs-cinema = { path = "../../Cinema-Processor.WBSps.ca/rust" }
 The example [rust/examples/use_it.rs](rust/examples/use_it.rs):
 
 ```rust
-//! A centre voice in an Lt / Rt pair comes out of C alone. Run: `cargo run -p wbs-cinema --example use_it`.
-use wbs_cinema::{channel_of, Cinema, Settings, N};
+//! A centre voice in a Left total / Right total pair comes out of C alone. Run: `cargo run -p wbs-cinema --example use_it`.
+use wbs_cinema::{channel_of, Cinema, Settings, CHANNEL_COUNT};
 
 fn main() {
     let mut cinema = Cinema::new(Settings::default(), 48000); // STEERED into 5.1
-    let voice: Vec<f64> = (0..48000).map(|i| (i as f64 * 0.13).sin() * 0.25).collect();
-    let mut out: [Vec<f64>; N] = Default::default();
+    let voice: Vec<f64> = (0..48000).map(|sample_index| (sample_index as f64 * 0.13).sin() * 0.25).collect();
+    let mut out: [Vec<f64>; CHANNEL_COUNT] = Default::default();
     for block in voice.chunks(480) {
         cinema.process(48000, &[block.to_vec(), block.to_vec()], block.len(), &mut out);
     }
-    let (c, l) = (channel_of("C").unwrap(), channel_of("L").unwrap());
-    assert!(cinema.peak[c] > 0.2 && cinema.peak[l] < cinema.peak[c] / 5.0);
+    let (centre, left) = (channel_of("C").unwrap(), channel_of("L").unwrap());
+    assert!(cinema.peak[centre] > 0.2 && cinema.peak[left] < cinema.peak[centre] / 5.0);
 }
 ```
 
@@ -333,7 +353,7 @@ npm install && npx vite
 <!-- /made:reuse -->
 
 - **In a Rust program:** `Cinema` in the crate `wbs-cinema` is the whole signal path with no Tap and no thread: `new`,
-  change `s`, `apply`, then `process` block by block. See [rust/examples/use_it.rs](rust/examples/use_it.rs).
+  change `settings`, `apply`, then `process` block by block. See [rust/examples/use_it.rs](rust/examples/use_it.rs).
 - **In the Tap:** `plug()` registers the processor; it reads any MXL flow and writes `wbs-cinema-out`.
 - **In a page:** `CinemaView` in [web/index.ts](web/index.ts) draws the bucket; other modules join it as a `RackPart`.
 
@@ -388,6 +408,22 @@ M402G's bands), DELAY, LEVEL and MUTE.
   `GET` / `POST /api/cinema`, the output flow `wbs-cinema-out` (13 channels), the settings in `cinema.json`.
 - `web/`: the face (index.ts, cinema.ts, cinema.css), for the XTM.
 - [TEST.md](TEST.md), [test/module-test.json](test/module-test.json): the tests.
+
+## Install
+
+The Audio Tap contains the plugin of this module. The XTM contains the face. You do not install the module alone.
+
+```sh
+git clone --recursive https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap.git
+bash Ward-Beck-Audio-Tap/linux/install.sh
+```
+
+The installer asks for a profile and shows each change before it starts.
+
+## MIDI (Musical Instrument Digital Interface) 2.0
+
+The draft profile is in [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json).
+`midi2_profiles.py` writes these files. Do not edit them.
 
 ## Licence
 

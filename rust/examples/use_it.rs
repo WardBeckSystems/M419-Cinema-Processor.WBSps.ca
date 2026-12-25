@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! A centre voice in an Left total / Right total pair comes out of C alone. Run: `cargo run -p wbs-cinema --example use_it`.
+//! A centre voice in a Left total / Right total pair comes out of C alone. Run: `cargo run -p wbs-cinema --example use_it`.
 use wbs_cinema::{channel_of, Cinema, Settings, CHANNEL_COUNT};
 
 fn main() {

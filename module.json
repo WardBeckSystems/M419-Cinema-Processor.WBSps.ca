@@ -24,7 +24,7 @@
       "model": "M419",
       "name": "Cinema Processor Outputs",
       "foot": ["L R", "C", "LFE1 LFE2", "LSS RSS", "LRS RRS", "LTF RTF", "LTR RTR"],
-      "does": "LEVEL, DELAY AND MUTE OF EACH OUTPUT",
+      "does": "TRIM, DELAY AND MUTE OF EACH OUTPUT",
       "view": "cinema",
       "archive": null,
       "from": null,
@@ -32,7 +32,7 @@
       "engine": { "plugin": "cinema", "device": "*" },
       "io": { "in": "audio", "out": "audio" },
       "guide": [
-        "TURN LEVEL to match the other loudspeakers.",
+        "TURN TRIM to match the other loudspeakers.",
         "TURN DELAY to make a near loudspeaker late.",
         "PUSH MUTE to silence one output.",
         "WATCH the bars move with the sound."
