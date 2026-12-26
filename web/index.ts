@@ -27,9 +27,8 @@ import { Pod22Rack8 } from '../../src/meters/pod22';
 import { racks } from '../../src/audio/engine/racks';
 import { cinema, CHANNELS, PAIRS, FORMATS, channelIndex, plays, MAXIMUM_SURROUND_DELAY_MILLISECONDS, MAXIMUM_OUTPUT_DELAY_MILLISECONDS } from './cinema';
 import './cinema.css';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
-/** Escapes text for HTML (HyperText Markup Language). */
-const escapeHtml = (value: unknown): string => String(value ?? '').replace(/[&<>"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character]!));
 /** The model number top right (DSP audit, WBS (Ward-Beck Systems) styling: M419, free in the M41x range). */
 const MODEL = 'M419';
 /** The head of every module. */
@@ -62,7 +61,7 @@ const knob = (key: string, value: number, low: number, high: number, step: numbe
     <span class="cin-lbl">${label}</span></div>`;
 /** A key: lit when `on`. */
 const key = (attribute: string, label: string, on: boolean, title: string, red = false): string =>
-  `<button type="button" class="wbs-key${red ? ' cin-red' : ''}${on ? ' active' : ''}" ${attribute} aria-pressed="${on}" title="${escapeHtml(title)}">${label}</button>`;
+  `<button type="button" class="wbs-key${red ? ' cin-red' : ''}${on ? ' active' : ''}" ${attribute} aria-pressed="${on}" title="${escapeMarkup(title)}">${label}</button>`;
 
 /**
  * The NOISE LEVEL knob: the big barrel knob of the DR (insert-face.ts `barrel`, the same art and size as the M428's
@@ -91,13 +90,13 @@ function mainHtml(): string {
   const name = !cinema.online ? 'NO TAP' : state.input.flow ? (state.input.label || state.input.flow) : 'NO INPUT';
   const steer = ['L', 'R', 'C', 'S'].map((letter, steerIndex) => `<span class="cin-steer${(state.steer[steerIndex] ?? 0) > 0.5 ? ' lit' : ''}" title="steering ${letter}: ${Math.round((state.steer[steerIndex] ?? 0) * 100)} %">${letter}</span>`).join('');
   return `<section class="wbs-mod cin-mod cin-main${idle()}" data-rack-units="2" style="--rack-units:2" aria-label="M419 Cinema Processor">${top}
-    <div class="wbs-mod-grp" data-title="INPUT"><span class="cin-screen" data-cin-in role="button" tabindex="0" title="${escapeHtml(state.input.flow ? `${state.input.flow}, ${state.input.channels} ch: click to pick` : 'click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH)')}">${dotName(name, 16, '', state.input.flow ? 'green' : 'red')}</span><i class="cin-bar" data-cin-bar="in"><i></i></i></div>
+    <div class="wbs-mod-grp" data-title="INPUT"><span class="cin-screen" data-cin-in role="button" tabindex="0" title="${escapeMarkup(state.input.flow ? `${state.input.flow}, ${state.input.channels} ch: click to pick` : 'click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH)')}">${dotName(name, 16, '', state.input.flow ? 'green' : 'red')}</span><i class="cin-bar" data-cin-bar="in"><i></i></i></div>
     <div class="wbs-mod-grp" data-title="MODE"><div class="cin-keys">${(['passive', 'steered', 'through'] as const).map((mode) => key(`data-cin-mode="${mode}"`, mode.toUpperCase(), state.mode === mode, mode === 'passive' ? 'PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference' : mode === 'steered' ? 'STEERED: what leaks is cancelled, each source in its own channel' : 'THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only)')).join('')}</div>
       <div class="cin-steers" aria-label="where the decoder steers">${steer}</div></div>
     <div class="wbs-mod-grp" data-title="FORMAT"><div class="cin-keys cin-fmt">${FORMATS.map((format) => key(`data-cin-format="${format}"`, format, state.format === format, `FORMAT ${format}: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides)`)).join('')}</div></div>
     <div class="wbs-mod-grp" data-title="SURROUND DELAY"><div class="cin-row">${dotName(`${state.surround_ms.toFixed(1)} MS`, 8)}${knob('surround_ms', state.surround_ms, 0, MAXIMUM_SURROUND_DELAY_MILLISECONDS, 0.5, 'DELAY', 'yellow')}</div></div>
     <div class="cin-noise-row">${stepHtml('PINK NOISE', 'noise')}<div class="cin-big" title="NOISE LEVEL ${state.noise_db.toFixed(1)} dBFS (drag up / down; double-click: −20)">${panelHtml({ id: MODULE_ID }, NOISE_PANEL, { noise_db: state.noise_db })}</div></div>
-    ${state.error ? `<div class="cin-error" title="${escapeHtml(state.error)}">${dotName(state.error.toUpperCase(), 16, '', 'red')}</div>` : ''}
+    ${state.error ? `<div class="cin-error" title="${escapeMarkup(state.error)}">${dotName(state.error.toUpperCase(), 16, '', 'red')}</div>` : ''}
     <div class="wbs-mod-does">CINEMA PROCESSOR</div></section>`;
 }
 
@@ -106,7 +105,7 @@ function outHtml(outputName: string): string {
   const state = cinema.state, outputIndex = channelIndex(outputName);
   const noisy = state.noise.toUpperCase() === outputName;
   const on = plays(state.format, outputName);
-  return `<div class="cin-out${on ? '' : ' cin-off'}" title="${escapeHtml(on ? outputName : `${outputName}: not in ${state.format} (silent)`)}">
+  return `<div class="cin-out${on ? '' : ' cin-off'}" title="${escapeMarkup(on ? outputName : `${outputName}: not in ${state.format} (silent)`)}">
     ${dotName(outputName, 4, '', !on ? 'black' : state.mute[outputIndex] ? 'red' : 'green')}
     ${knob(`level_${outputIndex}`, state.level_db[outputIndex] ?? 0, -40, 12, 0.5, 'TRIM', 'white')}
     ${dotName(`${(state.level_db[outputIndex] ?? 0).toFixed(1)}`, 5)}
@@ -130,7 +129,7 @@ function pairHtml(pair: readonly string[]): string {
  * Why: a module repository may not import another; the shell hands each part to the view.
  */
 export interface RackPart {
-  /** Its modules' HTML, drawn after the M419's. */
+  /** Its modules' HTML (HyperText Markup Language), drawn after the M419's. */
   html(): string;
   /** Called after each draw. */
   drawn?(root: HTMLElement): void;
