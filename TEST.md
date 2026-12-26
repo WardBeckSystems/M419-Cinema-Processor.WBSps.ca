@@ -2,6 +2,10 @@
 
 ## Automated
 
+From a clone of this repository alone: `node test/run.mjs` (it fetches the shell that
+[module-interface.json](module-interface.json) names and writes `test/results/`; the guide is "Test a module" in the XTM's
+[docs/SDK.md](https://github.com/WardBeckSystems/XTM.WBSps.ca/blob/main/docs/SDK.md#test-a-module)).
+
 `cargo test -p wbs-cinema` in the Audio Tap (where this repo is `modules/Cinema-Processor.WBSps.ca`). Known answers:
 
 - **a_matrixed_test_signal_decodes_to_its_channel_with_15_decibels_separation**: the done-when of XTM.WBSps.ca#144. Four
