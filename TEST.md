@@ -45,3 +45,11 @@ Start the Audio Tap and open the XTM, MONITORING ▸ CINEMA.
    the outputs it plays; on the face's bars each reads the same. Set each output's TRIM and DELAY.
 4. B-CHAIN (the M419B, the second bucket): pick an output key, pull a band; FLAT puts it back.
 5. MUTE a channel: its name turns red, its bar falls.
+
+## Test this repository alone
+
+A clone of this repository is enough: the shared crates come from git. On Linux, first install `libasound2-dev libudev-dev pkg-config`.
+
+```sh
+cargo test --locked --manifest-path rust/Cargo.toml
+```
