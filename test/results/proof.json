@@ -1,0 +1,117 @@
+{
+ "format": 1,
+ "units": {
+  "api": {
+   "format": 1,
+   "unit": "api",
+   "status": "skipped",
+   "why": "--no-api",
+   "date": "2026-12-26T13:35:42Z",
+   "fingerprint": "de073f07cb264b972b98522b636a3fc6207407369adb8070f0269d3d14620893",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "220cc1734c501212372f285f55d8ff4fe0521c35",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "005557c791ea"
+  },
+  "checks": {
+   "format": 1,
+   "unit": "checks",
+   "status": "skipped",
+   "why": "none listed",
+   "date": "2026-12-26T13:35:42Z",
+   "fingerprint": "de073f07cb264b972b98522b636a3fc6207407369adb8070f0269d3d14620893",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "220cc1734c501212372f285f55d8ff4fe0521c35",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "005557c791ea"
+  },
+  "golden": {
+   "format": 1,
+   "unit": "golden",
+   "status": "pass",
+   "why": "1 view(s) as stored",
+   "date": "2026-12-26T13:35:42Z",
+   "fingerprint": "de073f07cb264b972b98522b636a3fc6207407369adb8070f0269d3d14620893",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "220cc1734c501212372f285f55d8ff4fe0521c35",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "005557c791ea"
+  },
+  "links": {
+   "format": 1,
+   "unit": "links",
+   "status": "pass",
+   "why": "3 pages, 23 links, external skipped",
+   "date": "2026-12-26T13:35:42Z",
+   "fingerprint": "de073f07cb264b972b98522b636a3fc6207407369adb8070f0269d3d14620893",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "220cc1734c501212372f285f55d8ff4fe0521c35",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "005557c791ea"
+  },
+  "rust": {
+   "format": 1,
+   "unit": "rust",
+   "status": "skipped",
+   "why": "--no-rust",
+   "date": "2026-12-26T13:35:42Z",
+   "fingerprint": "de073f07cb264b972b98522b636a3fc6207407369adb8070f0269d3d14620893",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "220cc1734c501212372f285f55d8ff4fe0521c35",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "005557c791ea"
+  }
+ },
+ "sets": {
+  "005557c791ea": [
+   "Cinema-Processor.WBSps.ca/.github/workflows/links.yml",
+   "Cinema-Processor.WBSps.ca/.gitignore",
+   "Cinema-Processor.WBSps.ca/LICENSE",
+   "Cinema-Processor.WBSps.ca/NOTICE",
+   "Cinema-Processor.WBSps.ca/README.md",
+   "Cinema-Processor.WBSps.ca/TEST.md",
+   "Cinema-Processor.WBSps.ca/docs/bucket.png",
+   "Cinema-Processor.WBSps.ca/docs/front-m419-l-r.png",
+   "Cinema-Processor.WBSps.ca/docs/front.png",
+   "Cinema-Processor.WBSps.ca/docs/pcb.png",
+   "Cinema-Processor.WBSps.ca/midi/README.md",
+   "Cinema-Processor.WBSps.ca/midi/profile.json",
+   "Cinema-Processor.WBSps.ca/module-interface.json",
+   "Cinema-Processor.WBSps.ca/module.json",
+   "Cinema-Processor.WBSps.ca/rust/Cargo.toml",
+   "Cinema-Processor.WBSps.ca/rust/build.rs",
+   "Cinema-Processor.WBSps.ca/rust/examples/use_it.rs",
+   "Cinema-Processor.WBSps.ca/rust/src/decoder.rs",
+   "Cinema-Processor.WBSps.ca/rust/src/lib.rs",
+   "Cinema-Processor.WBSps.ca/rust/src/plugin.rs",
+   "Cinema-Processor.WBSps.ca/rust/src/store.rs",
+   "Cinema-Processor.WBSps.ca/rust/src/worker.rs",
+   "Cinema-Processor.WBSps.ca/test/golden/cinema.json",
+   "Cinema-Processor.WBSps.ca/test/module-test.json",
+   "Cinema-Processor.WBSps.ca/test/run.mjs",
+   "Cinema-Processor.WBSps.ca/web/cinema.css",
+   "Cinema-Processor.WBSps.ca/web/cinema.ts",
+   "Cinema-Processor.WBSps.ca/web/index.ts"
+  ]
+ }
+}
