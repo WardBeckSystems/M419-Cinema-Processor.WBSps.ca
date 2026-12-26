@@ -57,7 +57,7 @@ const SILK = (() => {
   return `<svg class="cin-silk-ring" viewBox="-23 -23 46 46" aria-hidden="true"><path d="${path}"/></svg>`;
 })();
 const knob = (key: string, value: number, low: number, high: number, step: number, label: string, cap: 'yellow' | 'white'): string =>
-  `<div class="cin-knob"><div class="cin-dial">${SILK}<div class="wr-pan" style="--rot:${knobAngle(value, low, high)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
+  `<div class="cin-knob"><div class="cin-dial">${SILK}<div class="wr-pan wr-multiturn" style="--rot:${knobAngle(value, low, high)}deg"><span class="wr-elma ir-knob">${elmaKnobSvg(cap)}</span>
     <input type="range" class="wr-mix-pan" data-cin-knob="${key}" data-turns="${TURNS}" min="${low}" max="${high}" step="${step}" value="${value}" aria-label="${label}" title="${label} (double-click: default)"${cinema.online ? '' : ' disabled'}></div></div>
     <span class="cin-lbl">${label}</span></div>`;
 /** A key: lit when `on`. */
