@@ -1,5 +1,60 @@
 # M419 Cinema Processor
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### M419 Cinema Processor
+
+```mermaid
+flowchart LR
+    M419__input(["INPUT"])
+    M419__input_meter>"INPUT PEAK"]
+    M419__mode{{"MODE"}}
+    M419__fit["THROUGH FIT"]
+    M419__matrix["PASSIVE MATRIX"]
+    M419__envelopes>"ENVELOPES"]
+    M419__steering[["STEERING GAINS"]]
+    M419__surround_delay["SURROUND DELAY"]
+    M419__surround_filter["SURROUND LOW PASS"]
+    M419__share[/"SURROUND SHARE"\]
+    M419__lfe["LFE LOW PASS"]
+    M419__assemble(("13 OUTPUTS"))
+    M419__noise(["PINK NOISE"])
+    M419__noise_switch{{"NOISE SWITCH"}}
+    M419__delay["OUTPUT DELAY"]
+    M419__level[/"LEVEL MUTE FORMAT"\]
+    M419__output_meter>"OUTPUT PEAKS"]
+    M419__output(["CINEMA OUTPUT"])
+    M419__input --> M419__mode
+    M419__mode --> M419__fit
+    M419__fit --> M419__noise_switch
+    M419__noise_switch --> M419B__bells
+    M419B__bells --> M419__delay
+    M419__delay --> M419__level
+    M419__level --> M419__output
+    M419__input --> M419__input_meter
+    M419__mode --> M419__matrix
+    M419__matrix --> M419__assemble
+    M419__matrix --> M419__surround_delay
+    M419__matrix --> M419__lfe
+    M419__matrix -.-> M419__envelopes
+    M419__envelopes -.-> M419__steering
+    M419__steering -.-> M419__matrix
+    M419__surround_delay --> M419__surround_filter
+    M419__surround_filter --> M419__share
+    M419__share --> M419__assemble
+    M419__lfe --> M419__assemble
+    M419__assemble --> M419__noise_switch
+    M419__noise --> M419__noise_switch
+    M419__level --> M419__output_meter
+    M419B__bells["M419B · 31 THIRD OCTAVE BELLS"]:::outside
+    classDef outside stroke-dasharray: 4 4
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

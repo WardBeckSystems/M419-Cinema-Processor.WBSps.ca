@@ -1,0 +1,278 @@
+{
+  "format": 1,
+  "devices": [
+    {
+      "device": "M419",
+      "title": "Cinema Processor",
+      "plugin": "cinema",
+      "source": [
+        "rust/src/decoder.rs",
+        "rust/src/worker.rs",
+        "rust/src/lib.rs",
+        "rust/src/plugin.rs"
+      ],
+      "blocks": [
+        {
+          "id": "input",
+          "label": "INPUT",
+          "role": "input",
+          "does": "One flow at 48 kHz: 2 channels Lt Rt, 1 mono, or 6/8/10/12/13 for THROUGH; no flow: media clock paces",
+          "parameters": [
+            "cinema/input"
+          ]
+        },
+        {
+          "id": "input_meter",
+          "label": "INPUT PEAK",
+          "role": "meter",
+          "does": "Peak of each input block, dBFS"
+        },
+        {
+          "id": "mode",
+          "label": "MODE",
+          "role": "switch",
+          "does": "passive, steered or through; THROUGH with fewer than 6 channels runs steered",
+          "parameters": [
+            "cinema/mode"
+          ]
+        },
+        {
+          "id": "fit",
+          "label": "THROUGH FIT",
+          "role": "processor",
+          "does": "Puts the wide input on its outputs, folds down or shares up to the FORMAT at -3 dB"
+        },
+        {
+          "id": "matrix",
+          "label": "PASSIVE MATRIX",
+          "role": "processor",
+          "does": "M = (Lt+Rt)/2, D = (Lt-Rt)/2; L = Lt, R = Rt, C = 1.414 M, S = 1.414 D"
+        },
+        {
+          "id": "envelopes",
+          "label": "ENVELOPES",
+          "role": "detector",
+          "does": "Rectified one-pole followers, 20 ms, of Lt, Rt, M and D"
+        },
+        {
+          "id": "steering",
+          "label": "STEERING GAINS",
+          "role": "control",
+          "does": "Balances lr and cs give four gains 0 to 1 that cancel what leaks into neighbours"
+        },
+        {
+          "id": "surround_delay",
+          "label": "SURROUND DELAY",
+          "role": "delay",
+          "does": "Delays S by 0 to 30 ms",
+          "parameters": [
+            "cinema/surround"
+          ]
+        },
+        {
+          "id": "surround_filter",
+          "label": "SURROUND LOW PASS",
+          "role": "filter",
+          "does": "Butterworth 2nd order low pass at 7 kHz"
+        },
+        {
+          "id": "share",
+          "label": "SURROUND SHARE",
+          "role": "gain",
+          "does": "S x 0.707 / sqrt(m) to each of the m surround outputs a side of the FORMAT"
+        },
+        {
+          "id": "lfe",
+          "label": "LFE LOW PASS",
+          "role": "filter",
+          "does": "Linkwitz-Riley 4th order low pass at 120 Hz of M; copied to LFE2 in 7.2.4"
+        },
+        {
+          "id": "assemble",
+          "label": "13 OUTPUTS",
+          "role": "mixer",
+          "does": "L, R, C, LFE and surrounds placed on the 13 outputs"
+        },
+        {
+          "id": "noise",
+          "label": "PINK NOISE",
+          "role": "generator",
+          "does": "Xorshift white through the pink filter, unit RMS, at -60 to 0 dB",
+          "parameters": [
+            "cinema/noise_level"
+          ]
+        },
+        {
+          "id": "noise_switch",
+          "label": "NOISE SWITCH",
+          "role": "switch",
+          "does": "off, one output, or cycle (4 s on each output of the FORMAT); all other outputs silent",
+          "parameters": [
+            "cinema/noise"
+          ]
+        },
+        {
+          "id": "delay",
+          "label": "OUTPUT DELAY",
+          "role": "delay",
+          "does": "Ring per output, 0 to 50 ms, after the B-chain",
+          "parameters": [
+            "cinema/l/delay",
+            "cinema/r/delay",
+            "cinema/c/delay",
+            "cinema/lfe1/delay",
+            "cinema/lss/delay",
+            "cinema/rss/delay",
+            "cinema/lrs/delay",
+            "cinema/rrs/delay",
+            "cinema/ltf/delay",
+            "cinema/rtf/delay",
+            "cinema/ltr/delay",
+            "cinema/rtr/delay",
+            "cinema/lfe2/delay"
+          ]
+        },
+        {
+          "id": "level",
+          "label": "LEVEL MUTE FORMAT",
+          "role": "gain",
+          "does": "-40 to +12 dB; zero when muted or the output is not in FORMAT 5.1 to 7.2.4",
+          "parameters": [
+            "cinema/l/level",
+            "cinema/l/mute",
+            "cinema/r/level",
+            "cinema/r/mute",
+            "cinema/c/level",
+            "cinema/c/mute",
+            "cinema/lfe1/level",
+            "cinema/lfe1/mute",
+            "cinema/lss/level",
+            "cinema/lss/mute",
+            "cinema/rss/level",
+            "cinema/rss/mute",
+            "cinema/lrs/level",
+            "cinema/lrs/mute",
+            "cinema/rrs/level",
+            "cinema/rrs/mute",
+            "cinema/ltf/level",
+            "cinema/ltf/mute",
+            "cinema/rtf/level",
+            "cinema/rtf/mute",
+            "cinema/ltr/level",
+            "cinema/ltr/mute",
+            "cinema/rtr/level",
+            "cinema/rtr/mute",
+            "cinema/lfe2/level",
+            "cinema/lfe2/mute",
+            "cinema/format"
+          ]
+        },
+        {
+          "id": "output_meter",
+          "label": "OUTPUT PEAKS",
+          "role": "meter",
+          "does": "Peak of each of the 13 outputs per block"
+        },
+        {
+          "id": "output",
+          "label": "CINEMA OUTPUT",
+          "role": "output",
+          "does": "13 channel flow wbs-cinema-out, 48 kHz"
+        }
+      ],
+      "connections": [
+        [
+          "input",
+          "mode"
+        ],
+        [
+          "mode",
+          "fit"
+        ],
+        [
+          "fit",
+          "noise_switch"
+        ],
+        [
+          "noise_switch",
+          "M419B:bells"
+        ],
+        [
+          "M419B:bells",
+          "delay"
+        ],
+        [
+          "delay",
+          "level"
+        ],
+        [
+          "level",
+          "output"
+        ],
+        [
+          "input",
+          "input_meter"
+        ],
+        [
+          "mode",
+          "matrix"
+        ],
+        [
+          "matrix",
+          "assemble"
+        ],
+        [
+          "matrix",
+          "surround_delay"
+        ],
+        [
+          "matrix",
+          "lfe"
+        ],
+        [
+          "matrix",
+          "envelopes",
+          "control"
+        ],
+        [
+          "envelopes",
+          "steering",
+          "control"
+        ],
+        [
+          "steering",
+          "matrix",
+          "control"
+        ],
+        [
+          "surround_delay",
+          "surround_filter"
+        ],
+        [
+          "surround_filter",
+          "share"
+        ],
+        [
+          "share",
+          "assemble"
+        ],
+        [
+          "lfe",
+          "assemble"
+        ],
+        [
+          "assemble",
+          "noise_switch"
+        ],
+        [
+          "noise",
+          "noise_switch"
+        ],
+        [
+          "level",
+          "output_meter"
+        ]
+      ]
+    }
+  ]
+}

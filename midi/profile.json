@@ -31,7 +31,8 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
       "parameters": [
         {
@@ -354,6 +355,280 @@
           "max": 30.0,
           "step": 0.5,
           "unit": "ms"
+        }
+      ],
+      "blocks": [
+        {
+          "name": "M419/input",
+          "label": "INPUT",
+          "role": "input",
+          "parameters": [
+            "cinema/input"
+          ]
+        },
+        {
+          "name": "M419/input_meter",
+          "label": "INPUT PEAK",
+          "role": "meter",
+          "parameters": []
+        },
+        {
+          "name": "M419/mode",
+          "label": "MODE",
+          "role": "switch",
+          "parameters": [
+            "cinema/mode"
+          ]
+        },
+        {
+          "name": "M419/fit",
+          "label": "THROUGH FIT",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M419/matrix",
+          "label": "PASSIVE MATRIX",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "M419/envelopes",
+          "label": "ENVELOPES",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "M419/steering",
+          "label": "STEERING GAINS",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "M419/surround_delay",
+          "label": "SURROUND DELAY",
+          "role": "delay",
+          "parameters": [
+            "cinema/surround"
+          ]
+        },
+        {
+          "name": "M419/surround_filter",
+          "label": "SURROUND LOW PASS",
+          "role": "filter",
+          "parameters": []
+        },
+        {
+          "name": "M419/share",
+          "label": "SURROUND SHARE",
+          "role": "gain",
+          "parameters": []
+        },
+        {
+          "name": "M419/lfe",
+          "label": "LFE LOW PASS",
+          "role": "filter",
+          "parameters": []
+        },
+        {
+          "name": "M419/assemble",
+          "label": "13 OUTPUTS",
+          "role": "mixer",
+          "parameters": []
+        },
+        {
+          "name": "M419/noise",
+          "label": "PINK NOISE",
+          "role": "generator",
+          "parameters": [
+            "cinema/noise_level"
+          ]
+        },
+        {
+          "name": "M419/noise_switch",
+          "label": "NOISE SWITCH",
+          "role": "switch",
+          "parameters": [
+            "cinema/noise"
+          ]
+        },
+        {
+          "name": "M419/delay",
+          "label": "OUTPUT DELAY",
+          "role": "delay",
+          "parameters": [
+            "cinema/l/delay",
+            "cinema/r/delay",
+            "cinema/c/delay",
+            "cinema/lfe1/delay",
+            "cinema/lss/delay",
+            "cinema/rss/delay",
+            "cinema/lrs/delay",
+            "cinema/rrs/delay",
+            "cinema/ltf/delay",
+            "cinema/rtf/delay",
+            "cinema/ltr/delay",
+            "cinema/rtr/delay",
+            "cinema/lfe2/delay"
+          ]
+        },
+        {
+          "name": "M419/level",
+          "label": "LEVEL MUTE FORMAT",
+          "role": "gain",
+          "parameters": [
+            "cinema/l/level",
+            "cinema/l/mute",
+            "cinema/r/level",
+            "cinema/r/mute",
+            "cinema/c/level",
+            "cinema/c/mute",
+            "cinema/lfe1/level",
+            "cinema/lfe1/mute",
+            "cinema/lss/level",
+            "cinema/lss/mute",
+            "cinema/rss/level",
+            "cinema/rss/mute",
+            "cinema/lrs/level",
+            "cinema/lrs/mute",
+            "cinema/rrs/level",
+            "cinema/rrs/mute",
+            "cinema/ltf/level",
+            "cinema/ltf/mute",
+            "cinema/rtf/level",
+            "cinema/rtf/mute",
+            "cinema/ltr/level",
+            "cinema/ltr/mute",
+            "cinema/rtr/level",
+            "cinema/rtr/mute",
+            "cinema/lfe2/level",
+            "cinema/lfe2/mute",
+            "cinema/format"
+          ]
+        },
+        {
+          "name": "M419/output_meter",
+          "label": "OUTPUT PEAKS",
+          "role": "meter",
+          "parameters": []
+        },
+        {
+          "name": "M419/output",
+          "label": "CINEMA OUTPUT",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "M419/input",
+          "destination": "M419/mode",
+          "control": false
+        },
+        {
+          "source": "M419/mode",
+          "destination": "M419/fit",
+          "control": false
+        },
+        {
+          "source": "M419/fit",
+          "destination": "M419/noise_switch",
+          "control": false
+        },
+        {
+          "source": "M419/noise_switch",
+          "destination": "M419B/bells",
+          "control": false
+        },
+        {
+          "source": "M419B/bells",
+          "destination": "M419/delay",
+          "control": false
+        },
+        {
+          "source": "M419/delay",
+          "destination": "M419/level",
+          "control": false
+        },
+        {
+          "source": "M419/level",
+          "destination": "M419/output",
+          "control": false
+        },
+        {
+          "source": "M419/input",
+          "destination": "M419/input_meter",
+          "control": false
+        },
+        {
+          "source": "M419/mode",
+          "destination": "M419/matrix",
+          "control": false
+        },
+        {
+          "source": "M419/matrix",
+          "destination": "M419/assemble",
+          "control": false
+        },
+        {
+          "source": "M419/matrix",
+          "destination": "M419/surround_delay",
+          "control": false
+        },
+        {
+          "source": "M419/matrix",
+          "destination": "M419/lfe",
+          "control": false
+        },
+        {
+          "source": "M419/matrix",
+          "destination": "M419/envelopes",
+          "control": true
+        },
+        {
+          "source": "M419/envelopes",
+          "destination": "M419/steering",
+          "control": true
+        },
+        {
+          "source": "M419/steering",
+          "destination": "M419/matrix",
+          "control": true
+        },
+        {
+          "source": "M419/surround_delay",
+          "destination": "M419/surround_filter",
+          "control": false
+        },
+        {
+          "source": "M419/surround_filter",
+          "destination": "M419/share",
+          "control": false
+        },
+        {
+          "source": "M419/share",
+          "destination": "M419/assemble",
+          "control": false
+        },
+        {
+          "source": "M419/lfe",
+          "destination": "M419/assemble",
+          "control": false
+        },
+        {
+          "source": "M419/assemble",
+          "destination": "M419/noise_switch",
+          "control": false
+        },
+        {
+          "source": "M419/noise",
+          "destination": "M419/noise_switch",
+          "control": false
+        },
+        {
+          "source": "M419/level",
+          "destination": "M419/output_meter",
+          "control": false
         }
       ]
     }
