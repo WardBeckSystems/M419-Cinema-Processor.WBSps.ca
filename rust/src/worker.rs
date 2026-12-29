@@ -5,10 +5,10 @@
 //! one thirteen-channel output).
 
 use crate::{rack, Cinema, CHANNEL_COUNT, OUT_FLOW, RATE, REV, SET_REV};
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use wbs_mxl::{engine, media_now, ClockedWriter, MxlFlow};
+use wbs_rackio::block_loop::{BlockWorker, Every, Seen};
 use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS, RING_S};
 
 /// Makes the 13-channel output flow (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr; the FORMAT's outputs play). Why: its AES67 (Audio Engineering Society standard 67 for audio over Internet Protocol) transmitter, the DAs and the monitors read it, around the receive lines.
@@ -31,91 +31,184 @@ fn due(clock: &mut ClockedWriter, now: u64) -> usize {
     due_frames
 }
 
-/// Runs the processor for ever: opens the input, takes a block at its pace (or the media clock's: the noise plays
-/// with no input), processes it and writes the output. Why: plugin.rs starts it once the MXL (Media eXchange Layer) engine is up.
-pub(crate) fn worker() {
-    let out = make_out();
-    let mut cinema = Cinema::new(lock(rack()).settings.clone(), RATE);
-    let (mut rev, mut set_rev) = (u64::MAX, u64::MAX);
-    let mut source = String::new();
-    let mut reader: Option<Reader> = None;
-    let mut cursor = 0usize;
-    let mut tries = Instant::now() - Duration::from_secs(10);
-    let mut clock = ClockedWriter::default();
-    let mut buffer: [Vec<f64>; CHANNEL_COUNT] = Default::default();
-    loop {
-        let revision_now = REV.load(Ordering::Acquire);
-        if revision_now != rev {
-            rev = revision_now;
-            source = lock(rack()).flow.clone();
-            reader = None;
-            tries = Instant::now() - Duration::from_secs(10);
+/// What the worker keeps from one pass to the next.
+///
+/// Why: `pass` (wbs_rackio `BlockWorker`) does one block and comes back, so a test can drive the processor one pass at
+/// a time.
+struct Worker {
+    /// The 13-channel output.
+    out: Arc<MxlFlow>,
+    cinema: Cinema,
+    /// The revision of the input (REV) that was taken.
+    input_revision: Seen,
+    /// The revision of the settings (SET_REV) that was taken.
+    settings_revision: Seen,
+    source: String,
+    reader: Option<Reader>,
+    /// The read position in the ring of the input.
+    cursor: usize,
+    /// Opens the input that is missing, at most once a second.
+    tries: Every,
+    /// The place of the output on the media clock while there is no input.
+    clock: ClockedWriter,
+    buffer: [Vec<f64>; CHANNEL_COUNT],
+    /// The media clock (samples at this rate). A test gives its own.
+    media_time: fn(u32) -> u64,
+}
+
+/// The block of one pass: its frames, and the input (empty with no input).
+type Block = (usize, Vec<Vec<f64>>);
+
+impl Worker {
+    /// Makes the worker with its output flow and no input open yet.
+    fn new() -> Worker {
+        let out = make_out();
+        let cinema = Cinema::new(lock(rack()).settings.clone(), RATE);
+        Worker {
+            out,
+            cinema,
+            input_revision: Seen::new(),
+            settings_revision: Seen::new(),
+            source: String::new(),
+            reader: None,
+            cursor: 0,
+            tries: Every::new(Duration::from_secs(1)),
+            clock: ClockedWriter::default(),
+            buffer: Default::default(),
+            media_time: media_now,
         }
-        let settings_revision_now = SET_REV.load(Ordering::Acquire);
-        if settings_revision_now != set_rev {
-            set_rev = settings_revision_now;
-            cinema.settings = lock(rack()).settings.clone();
-            cinema.apply();
+    }
+
+    /// After a change of the input by the user: lets the old input go and opens the new one on this pass.
+    fn follow_input_choice(&mut self) {
+        if !self.input_revision.changed(&REV) {
+            return;
         }
-        // a flow made again under the same id: open it again
-        if let Some(Reader::Own(f)) = &reader {
-            if engine().flow(&source).is_none_or(|registered| !Arc::ptr_eq(&registered, f)) {
-                reader = None;
+        self.source = lock(rack()).flow.clone();
+        self.reader = None;
+        self.tries.now();
+    }
+
+    /// Takes the settings that the user changed.
+    fn follow_settings(&mut self) {
+        if !self.settings_revision.changed(&SET_REV) {
+            return;
+        }
+        self.cinema.settings = lock(rack()).settings.clone();
+        self.cinema.apply();
+    }
+
+    /// Lets the reader go when its flow was made again under the same id, so that it is opened again.
+    fn release_replaced(&mut self) {
+        if let Some(Reader::Own(flow)) = &self.reader {
+            if engine().flow(&self.source).is_none_or(|registered| !Arc::ptr_eq(&registered, flow)) {
+                self.reader = None;
             }
         }
-        if !source.is_empty() && reader.is_none() && tries.elapsed() >= Duration::from_secs(1) {
-            tries = Instant::now();
-            let failure = match Reader::open(&source) {
-                Some(opened) if (1..=MAX_CHANNELS).contains(&opened.channels()) => {
-                    cursor = opened.head().unwrap_or(0);
-                    let mut rack = lock(rack());
-                    rack.label = opened.label();
-                    rack.channels = opened.channels();
-                    let message = if opened.rate() != RATE { format!("{}: {} Hz (the M419 runs at 48 kHz)", source, opened.rate()) } else { String::new() };
-                    reader = Some(opened);
-                    message
-                }
-                Some(opened) => format!("{source}: {} channels (1 … {MAX_CHANNELS})", opened.channels()),
-                None => format!("{source} not found"),
-            };
-            lock(rack()).error = failure;
+    }
+
+    /// Opens the input that is missing, at most once a second, and puts what failed into the state.
+    fn open_missing(&mut self) {
+        if self.source.is_empty() || self.reader.is_some() || !self.tries.due(Instant::now()) {
+            return;
         }
-        // the clock: the input; without one, the media clock (the noise and the ramps still run)
-        let (frame_count, input): (usize, Vec<Vec<f64>>) = match &reader {
-            Some(open_reader) => {
-                let Some(head) = open_reader.head() else {
-                    reader = None;
-                    continue;
-                };
-                let ring_length = open_reader.len().max(1);
-                let mut available = (head + ring_length - cursor) % ring_length;
-                if available > MAX_BLOCK {
-                    cursor = (head + ring_length - MAX_BLOCK) % ring_length;
-                    available = MAX_BLOCK;
-                }
-                let block = open_reader.read(cursor, available);
-                cursor = (cursor + available) % ring_length;
-                clock = ClockedWriter::default(); // the input is the pace; without it the clock starts again at now
-                (available, block.into_iter().map(|channel| channel.into_iter().map(f64::from).collect()).collect())
-            }
-            None => (due(&mut clock, media_now(RATE)), Vec::new()),
+        let failure = match Reader::open(&self.source) {
+            Some(opened) if (1..=MAX_CHANNELS).contains(&opened.channels()) => self.take_input(opened),
+            Some(opened) => format!("{}: {} channels (1 … {MAX_CHANNELS})", self.source, opened.channels()),
+            None => format!("{} not found", self.source),
         };
-        if frame_count == 0 {
-            std::thread::sleep(Duration::from_millis(5));
-            continue;
+        lock(rack()).error = failure;
+    }
+
+    /// Takes the input that was just opened, from its head. Gives the error text of its rate ("" when right).
+    fn take_input(&mut self, opened: Reader) -> String {
+        self.cursor = opened.head().unwrap_or(0);
+        let mut rack = lock(rack());
+        rack.label = opened.label();
+        rack.channels = opened.channels();
+        let message = if opened.rate() != RATE { format!("{}: {} Hz (the M419 runs at 48 kHz)", self.source, opened.rate()) } else { String::new() };
+        self.reader = Some(opened);
+        message
+    }
+
+    /// Reads the new frames of the input, at most MAX_BLOCK (None: the input gives no head, and is let go).
+    fn read_input(&mut self) -> Option<Block> {
+        let open_reader = self.reader.as_ref()?;
+        let Some(head) = open_reader.head() else {
+            self.reader = None;
+            return None;
+        };
+        let ring_length = open_reader.len().max(1);
+        let mut available = (head + ring_length - self.cursor) % ring_length;
+        if available > MAX_BLOCK {
+            self.cursor = (head + ring_length - MAX_BLOCK) % ring_length;
+            available = MAX_BLOCK;
         }
+        let block = open_reader.read(self.cursor, available);
+        self.cursor = (self.cursor + available) % ring_length;
+        self.clock = ClockedWriter::default(); // the input is the pace; without it the clock starts again at now
+        Some((available, block.into_iter().map(|channel| channel.into_iter().map(f64::from).collect()).collect()))
+    }
+
+    /// Takes the block that is due: from the input; without one, by the media clock (the noise and the ramps still
+    /// run). None: the input went away just now.
+    fn next_block(&mut self) -> Option<Block> {
+        if self.reader.is_some() {
+            return self.read_input();
+        }
+        Some((due(&mut self.clock, (self.media_time)(RATE)), Vec::new()))
+    }
+
+    /// Decodes and equalises the block, holds the meters and writes the output.
+    fn process_and_write(&mut self, (frame_count, input): Block) {
         let in_peak = input.iter().flat_map(|channel| channel.iter()).fold(0.0f64, |maximum, sample| maximum.max(sample.abs())) as f32;
-        cinema.process(RATE, &input, frame_count, &mut buffer);
+        self.cinema.process(RATE, &input, frame_count, &mut self.buffer);
         {
             let mut rack = lock(rack());
             rack.in_peak = in_peak;
-            rack.out_peak = cinema.peak;
-            rack.steer = cinema.steer;
+            rack.out_peak = self.cinema.peak;
+            rack.steer = self.cinema.steer;
         }
-        wbs_mxl::write_planar(&out, &buffer);
-        std::thread::sleep(Duration::from_millis(2));
+        wbs_mxl::write_planar(&self.out, &self.buffer);
     }
 }
+
+impl BlockWorker for Worker {
+    /// Follows the input choice and the settings, lets a flow that was made again go, and opens what is missing.
+    fn rewire(&mut self) {
+        self.follow_input_choice();
+        self.follow_settings();
+        self.release_replaced();
+        self.open_missing();
+    }
+
+    /// Processes the block that is due and writes it. Gives the time to wait before the next pass.
+    fn mix_block(&mut self) -> Duration {
+        let Some(block) = self.next_block() else {
+            return Duration::ZERO; // the input went away: look again at once
+        };
+        if block.0 == 0 {
+            return Duration::from_millis(5);
+        }
+        self.process_and_write(block);
+        Duration::from_millis(2)
+    }
+}
+
+/// Runs the processor for ever: each pass opens the input, takes a block at its pace (or the media clock's: the noise
+/// plays with no input), processes it and writes the output. Why: plugin.rs starts it once the MXL (Media eXchange
+/// Layer) engine is up. Why not `block_loop::run`: it asks real-time priority, and this thread runs at normal priority.
+pub(crate) fn worker() {
+    let mut worker = Worker::new();
+    loop {
+        std::thread::sleep(worker.pass());
+    }
+}
+
+/// The tests of the passes of the worker, sample by sample.
+#[cfg(test)]
+#[path = "worker_tests.rs"]
+mod pass_tests;
 
 #[cfg(test)]
 mod tests {
