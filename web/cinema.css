@@ -1,5 +1,5 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* The CINEMA rack (Cinema-Processor.WBSps.ca/web/index.ts): the M419 and its output modules in pairs (7.2.4).
+/* The CINEMA rack (SUB MODULE - Cinema-Processor.WBSps.ca/web/index.ts): the M419 and its output modules in pairs (7.2.4).
    Why a separate file: the face's layout only. Materials and ink come from the theme tokens (views follow theme). */
 .cin-mod { gap: 4px; }
 /* room above each group for its title (the titles sit over the group) */
