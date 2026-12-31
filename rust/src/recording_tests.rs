@@ -76,7 +76,7 @@ impl Room {
         TestClock::advance(STEP);
         self.pass += 1;
         // The source rests one pass in seven, and gives its frames on the next.
-        if runs && self.pass % 7 != 0 {
+        if runs && !self.pass.is_multiple_of(7) {
             self.source.write(if self.pass % 7 == 1 { 2 * STEP_FRAMES } else { STEP_FRAMES });
         }
     }

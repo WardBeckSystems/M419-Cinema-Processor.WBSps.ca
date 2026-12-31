@@ -9,7 +9,7 @@ use crate::{rack, Cinema, CHANNEL_COUNT, OUT_FLOW, RATE, REV, SET_REV};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use wbs_mxl::{engine, media_now, ClockedWriter, MxlFlow};
-use wbs_rackio::block_loop::{BlockWorker, Seen};
+use wbs_rackio::block_loop::{self, BlockWorker, Seen};
 use wbs_rackio::opener::{Clerk, Opener, Tried};
 use wbs_rackio::{lock, HeldReader, MAXIMUM_BLOCK, MAXIMUM_CHANNELS, RING_SECONDS};
 
@@ -191,12 +191,9 @@ impl BlockWorker for Worker {
 
 /// Runs the processor for ever: each pass takes a block at its pace (or the media clock's: the noise
 /// plays with no input), processes it and writes the output. Why: plugin.rs starts it once the MXL (Media eXchange
-/// Layer) engine is up. Why not `block_loop::run`: it asks real-time priority, and this thread runs at normal priority.
+/// Layer) engine is up. The loop is the shared one of wbs_rackio, at ordinary priority as always.
 pub(crate) fn worker() {
-    let mut worker = Worker::new(Instant::now, media_now, Opener::start("cinema-open", 1, CinemaClerk));
-    loop {
-        std::thread::sleep(worker.pass());
-    }
+    block_loop::run_at_ordinary_priority(|| Worker::new(Instant::now, media_now, Opener::start("cinema-open", 1, CinemaClerk)), None);
 }
 
 /// The tests of the passes of the worker, sample by sample.
