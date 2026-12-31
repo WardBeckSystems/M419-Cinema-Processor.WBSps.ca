@@ -235,21 +235,7 @@ Hold the model number M419 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#cinema](https://xtm.wbsps.ca/#cinema). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-**M419 Cinema Processor**
-
-1. PICK the source at INPUT.
-2. PICK the loudspeakers of the room at FORMAT.
-3. PUSH STEERED when the source is stereo.
-4. PUSH THROUGH when the source is already surround.
-5. TURN DELAY to make the surrounds late.
-6. WATCH the lamps show where the sound is.
-
-**M419 Cinema Processor Outputs**
-
-1. TURN TRIM to match the other loudspeakers.
-2. TURN DELAY to make a near loudspeaker late.
-3. PUSH MUTE to silence one output.
-4. WATCH the bars move with the sound.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 - **An old stereo surround mix:** STEERED, and the FORMAT of the room. Speech goes to C, effects to the surrounds.
