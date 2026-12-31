@@ -88,15 +88,18 @@ const noiseOptions = (): StepOption[] => [
 function mainHtml(): string {
   const state = cinema.state;
   const name = !cinema.online ? 'NO TAP' : state.input.flow ? (state.input.label || state.input.flow) : 'NO INPUT';
+  // An error (each is about the input) shows on the INPUT screen, not on a row of its own: a row moved every other row
+  // and pushed the module past its foot (user, 2026-12-31: "The M419 shifts height with every change").
+  const screenText = state.error ? state.error.toUpperCase() : name;
+  const screenHelp = state.input.flow ? `${state.input.flow}, ${state.input.channels} ch: click to pick` : 'click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH)';
   const steer = ['L', 'R', 'C', 'S'].map((letter, steerIndex) => `<span class="cin-steer${(state.steer[steerIndex] ?? 0) > 0.5 ? ' lit' : ''}" title="steering ${letter}: ${Math.round((state.steer[steerIndex] ?? 0) * 100)} %">${letter}</span>`).join('');
   return `<section class="wbs-mod cin-mod cin-main${idle()}" data-rack-units="2" style="--rack-units:2" aria-label="M419 Cinema Processor">${top}
-    <div class="wbs-mod-grp" data-title="INPUT"><span class="cin-screen" data-cin-in role="button" tabindex="0" title="${escapeMarkup(state.input.flow ? `${state.input.flow}, ${state.input.channels} ch: click to pick` : 'click to pick a flow (Lt / Rt, or 6 … 13 channels for THROUGH)')}">${dotName(name, 16, '', state.input.flow ? 'green' : 'red')}</span><i class="cin-bar" data-cin-bar="in"><i></i></i></div>
+    <div class="wbs-mod-grp" data-title="INPUT"><span class="cin-screen" data-cin-in role="button" tabindex="0" title="${escapeMarkup(state.error ? `${state.error}: ${screenHelp}` : screenHelp)}">${dotName(screenText, 16, '', state.input.flow && !state.error ? 'green' : 'red')}</span><i class="cin-bar" data-cin-bar="in"><i></i></i></div>
     <div class="wbs-mod-grp" data-title="MODE"><div class="cin-keys">${(['passive', 'steered', 'through'] as const).map((mode) => key(`data-cin-mode="${mode}"`, mode.toUpperCase(), state.mode === mode, mode === 'passive' ? 'PASSIVE: L = Lt, R = Rt, C = their sum, S = their difference' : mode === 'steered' ? 'STEERED: what leaks is cancelled, each source in its own channel' : 'THROUGH: a 5.1 … 7.2.4 input passes, fitted to the FORMAT (B-chain, delays and levels only)')).join('')}</div>
       <div class="cin-steers" aria-label="where the decoder steers">${steer}</div></div>
     <div class="wbs-mod-grp" data-title="FORMAT"><div class="cin-keys cin-fmt">${FORMATS.map((format) => key(`data-cin-format="${format}"`, format, state.format === format, `FORMAT ${format}: the room's loudspeakers (the outputs it lacks are silent; heights fold down, rears into the sides)`)).join('')}</div></div>
     <div class="wbs-mod-grp" data-title="SURROUND DELAY"><div class="cin-row">${dotName(`${state.surround_ms.toFixed(1)} MS`, 8)}${knob('surround_ms', state.surround_ms, 0, MAXIMUM_SURROUND_DELAY_MILLISECONDS, 0.5, 'DELAY', 'yellow')}</div></div>
     <div class="cin-noise-row">${stepHtml('PINK NOISE', 'noise')}<div class="cin-big" title="NOISE LEVEL ${state.noise_db.toFixed(1)} dBFS (drag up / down; double-click: −20)">${panelHtml({ id: MODULE_ID }, NOISE_PANEL, { noise_db: state.noise_db })}</div></div>
-    ${state.error ? `<div class="cin-error" title="${escapeMarkup(state.error)}">${dotName(state.error.toUpperCase(), 16, '', 'red')}</div>` : ''}
     <div class="wbs-mod-does">CINEMA PROCESSOR</div></section>`;
 }
 
