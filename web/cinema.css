@@ -47,4 +47,3 @@
 .cin-noise-row .dm-step :is(.dm-step-scr, .dm-step-keys) { max-width: 8em; }
 /* as big as the DR knob of the meter bridge (user, 2026-12-13): the barrel about 100 px across */
 .cin-big { flex: none; width: 100%; height: 210px; display: flex; touch-action: none; }
-.cin-error { flex: none; }
