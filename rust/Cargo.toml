@@ -10,14 +10,17 @@ publish = false
 # Audio Tap patches that address to its SUB MODULE - core/ folder (WardBeckSystems/Ward-Beck-Audio-Tap#101).
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
-wbs-log = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
-wbs-plugin = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
-wbs-mxl = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
-wbs-rackio = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
+wbs-log = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
+wbs-plugin = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
+wbs-mxl = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
+wbs-rackio = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
 # the B-chain of each output (the M419B B-Chain EQ, B-Chain-EQ.WBSps.ca)
 wbs-bchain = { git = "https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca", rev = "af026a5e7c5769532ac5dff2ca8340dd180b1658" }
 # the LFE / surround filters (Ward-Beck-Plugin-Core filter-design, the shared filter sections)
 wbs-filter-design = { git = "https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core" }
 
+[dev-dependencies]
+wbs-pass-proof = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
+
 [build-dependencies]
-wbs-plugin-build = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
+wbs-plugin-build = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
