@@ -27,6 +27,8 @@ pub(super) fn rack_in_use() -> MutexGuard<'static, ()> {
 
 /// Gives a registered flow that has its ring and keeps its own place.
 fn source_flow(id: &str) -> Arc<MxlFlow> {
+    // The rings of a test are in a folder of its own (wbs_log::test_folder), not in one that two programs share.
+    std::env::remove_var("WBS_SHM_BASE");
     let media_engine = engine();
     let flow = Arc::new(MxlFlow::new(&media_engine.shared_memory_base_folder(), &media_engine.domain_id(), id, id, RATE, 2, RATE as usize * RING_SECONDS, 256, "rack"));
     flow.birth();
