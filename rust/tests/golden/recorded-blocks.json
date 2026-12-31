@@ -1,0 +1,47 @@
+{
+  "no input": {
+    "flows": {
+      "wbs-cinema-out": "9840 frames 5b810c91b25dbc5a"
+    },
+    "input": "{\"flow\":\"\",\"label\":\"\",\"channels\":0,\"dbfs\":-120.0}",
+    "dbfs": "[-12.1,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0]",
+    "steer": "[0.0,0.0,0.0,0.0]",
+    "error": ""
+  },
+  "decoded": {
+    "flows": {
+      "wbs-cinema-out": "29040 frames 17f45bf608833cb3"
+    },
+    "input": "{\"flow\":\"test-room\",\"label\":\"NAME test-room\",\"channels\":2,\"dbfs\":-10.5}",
+    "dbfs": "[-10.5,-10.5,-7.5,-46.9,-21.7,-21.7,-21.7,-21.7,-21.7,-21.7,-21.7,-21.7,-46.9]",
+    "steer": "[0.0,0.0,0.0,0.0]",
+    "error": ""
+  },
+  "changed": {
+    "flows": {
+      "wbs-cinema-out": "49104 frames e387b216dec0cee8"
+    },
+    "input": "{\"flow\":\"test-room\",\"label\":\"NAME test-room\",\"channels\":2,\"dbfs\":-10.5}",
+    "dbfs": "[-10.2,-120.0,-14.1,-43.5,-21.9,-21.9,-21.9,-21.9,-21.9,-21.9,-21.9,-21.9,-43.5]",
+    "steer": "[0.0,0.0,0.0,0.0]",
+    "error": ""
+  },
+  "made again": {
+    "flows": {
+      "wbs-cinema-out": "58704 frames 3bc1a5ff00b6ead4"
+    },
+    "input": "{\"flow\":\"test-room\",\"label\":\"NAME test-room\",\"channels\":6,\"dbfs\":-10.5}",
+    "dbfs": "[-9.9,-120.0,-16.5,-10.5,-13.5,-13.5,-13.5,-13.5,-120.0,-120.0,-120.0,-120.0,-10.5]",
+    "steer": "[0.0,0.0,0.0,0.0]",
+    "error": ""
+  },
+  "missing": {
+    "flows": {
+      "wbs-cinema-out": "64704 frames 67f5ebc9e700a40a"
+    },
+    "input": "{\"flow\":\"test-missing\",\"label\":\"\",\"channels\":0,\"dbfs\":-120.0}",
+    "dbfs": "[-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0,-120.0]",
+    "steer": "[0.0,0.0,0.0,0.0]",
+    "error": "test-missing not found"
+  }
+}

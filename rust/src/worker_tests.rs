@@ -5,8 +5,8 @@ use super::Worker;
 use crate::decoder::{Cinema, Settings};
 use crate::{rack, CHANNEL_COUNT, OUT_FLOW, RATE, REV};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
-use std::time::Duration;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
 use wbs_mxl::{engine, MxlFlow};
 use wbs_rackio::block_loop::BlockWorker;
 use wbs_rackio::{lock, Reader, RING_SECONDS};
@@ -16,6 +16,12 @@ static NOW: AtomicU64 = AtomicU64::new(1_000_000_000);
 
 fn time_of_the_test(_rate: u32) -> u64 {
     NOW.load(Ordering::SeqCst)
+}
+
+/// Keeps the one rack and its output flow for one test at a time.
+pub(super) fn rack_in_use() -> MutexGuard<'static, ()> {
+    static IN_USE: Mutex<()> = Mutex::new(());
+    lock(&IN_USE)
 }
 
 /// Gives a registered flow that has its ring and keeps its own place.
@@ -37,8 +43,9 @@ fn heard(start: usize, frame_count: usize) -> Vec<Vec<f32>> {
 /// that came, and an input with no new frames is waited for.
 #[test]
 fn the_passes_write_the_decoded_input() {
-    let mut worker = Worker::new();
-    worker.media_time = time_of_the_test;
+    let _alone = rack_in_use();
+    lock(rack()).settings = Settings::default();
+    let mut worker = Worker::new(Instant::now, time_of_the_test);
     worker.out.birth();
     worker.out.set_clock_locked(false);
     lock(rack()).flow.clear();

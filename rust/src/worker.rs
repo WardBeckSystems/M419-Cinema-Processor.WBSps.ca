@@ -52,6 +52,8 @@ struct Worker {
     /// The place of the output on the media clock while there is no input.
     clock: ClockedWriter,
     buffer: [Vec<f64>; CHANNEL_COUNT],
+    /// The time now. A test gives its own.
+    now: fn() -> Instant,
     /// The media clock (samples at this rate). A test gives its own.
     media_time: fn(u32) -> u64,
 }
@@ -61,7 +63,7 @@ type Block = (usize, Vec<Vec<f64>>);
 
 impl Worker {
     /// Makes the worker with its output flow and no input open yet.
-    fn new() -> Worker {
+    fn new(now: fn() -> Instant, media_time: fn(u32) -> u64) -> Worker {
         let out = make_out();
         let cinema = Cinema::new(lock(rack()).settings.clone(), RATE);
         Worker {
@@ -75,7 +77,8 @@ impl Worker {
             tries: Every::new(Duration::from_secs(1)),
             clock: ClockedWriter::default(),
             buffer: Default::default(),
-            media_time: media_now,
+            now,
+            media_time,
         }
     }
 
@@ -109,7 +112,7 @@ impl Worker {
 
     /// Opens the input that is missing, at most once a second, and puts what failed into the state.
     fn open_missing(&mut self) {
-        if self.source.is_empty() || self.reader.is_some() || !self.tries.due(Instant::now()) {
+        if self.source.is_empty() || self.reader.is_some() || !self.tries.due((self.now)()) {
             return;
         }
         let failure = match Reader::open(&self.source) {
@@ -199,7 +202,7 @@ impl BlockWorker for Worker {
 /// plays with no input), processes it and writes the output. Why: plugin.rs starts it once the MXL (Media eXchange
 /// Layer) engine is up. Why not `block_loop::run`: it asks real-time priority, and this thread runs at normal priority.
 pub(crate) fn worker() {
-    let mut worker = Worker::new();
+    let mut worker = Worker::new(Instant::now, media_now);
     loop {
         std::thread::sleep(worker.pass());
     }
@@ -209,6 +212,11 @@ pub(crate) fn worker() {
 #[cfg(test)]
 #[path = "worker_tests.rs"]
 mod pass_tests;
+
+/// The recorded blocks of a run.
+#[cfg(test)]
+#[path = "recording_tests.rs"]
+mod recording_tests;
 
 #[cfg(test)]
 mod tests {
