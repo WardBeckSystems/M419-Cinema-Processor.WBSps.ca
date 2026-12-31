@@ -116,7 +116,8 @@ pub(crate) fn status_of(rack: &Rack) -> Value {
 
 /// Gives the devices: the input and the 13-channel output (the FORMAT's outputs play). Why: the DISCOVERY tab and the signal map list them.
 pub fn devices() -> Vec<wbs_plugin::Device> {
-    let rack = lock(rack());
+    // The audio thread waits for this lock: it is held for the copy only.
+    let rack = lock(rack()).clone();
     vec![
         wbs_plugin::Device {
             id: "in".into(), label: "M419 INPUT".into(), kind: "cinema-input".into(), on: !rack.flow.is_empty(),
