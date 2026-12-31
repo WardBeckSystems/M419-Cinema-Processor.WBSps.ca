@@ -3,7 +3,7 @@
 //!
 //! Why a separate file: the host sees the processor only through it (as the M826's plugin.rs).
 
-use wbs_plugin::reply::loads_obj;
+use wbs_plugin::reply::loads_object;
 use wbs_plugin::{json_reply, Plugin, RouteResult};
 
 /// The plugin. Why: wbs_plugin::register takes a static.
@@ -21,7 +21,7 @@ impl Plugin for CinemaPlugin {
         (path == "/api/cinema").then(|| Ok(json_reply(&crate::status())))
     }
     fn post(&self, path: &str, body: &str) -> Option<RouteResult> {
-        (path == "/api/cinema").then(|| loads_obj(body).and_then(|body| crate::post(&body)).map(|reply| json_reply(&reply)))
+        (path == "/api/cinema").then(|| loads_object(body).and_then(|body| crate::post(&body)).map(|reply| json_reply(&reply)))
     }
 }
 
@@ -76,22 +76,22 @@ fn hop_in(state: &serde_json::Value) -> Option<wbs_plugin::path::Hop> {
 
 /// Gives the parameters: the input, MODE, SURROUND DELAY, NOISE and its level, each output's LEVEL, DELAY and MUTE, the FORMAT. Why:
 /// IS-12, IS-07, RPC (Remote Procedure Call), the Stream Deck and LOGIC reach every control (the B-chain's 186 bands are the face's).
-pub fn params() -> Vec<wbs_plugin::params::Param> {
-    use wbs_plugin::params::Param;
+pub fn params() -> Vec<wbs_plugin::params::Parameter> {
+    use wbs_plugin::params::Parameter;
     const MODULE: &str = "cinema";
     const API_PATH: &str = "/api/cinema";
     let mut parameters = vec![
-        Param::text(MODULE, "cinema/input", "M419 · INPUT").read(API_PATH, "/input/flow").write(API_PATH, r#"{"flow": $v}"#).on_air(),
-        Param::options(MODULE, "cinema/mode", "M419 · MODE", &["passive", "steered", "through"]).read(API_PATH, "/mode").write(API_PATH, r#"{"mode": $v}"#).on_air(),
-        Param::number(MODULE, "cinema/surround", "M419 · SURROUND DELAY", 0.0, crate::MAXIMUM_SURROUND_DELAY_MILLISECONDS, "ms", 0.5).read(API_PATH, "/surround_ms").write(API_PATH, r#"{"surround_ms": $v}"#),
-        Param::options(MODULE, "cinema/format", "M419 · FORMAT", &crate::Format::ALL.map(crate::Format::word)).read(API_PATH, "/format").write(API_PATH, r#"{"format": $v}"#).on_air(),
-        Param::options(MODULE, "cinema/noise", "M419 · PINK NOISE", &["off", "L", "R", "C", "LFE1", "LSS", "RSS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR", "LFE2", "cycle"]).read(API_PATH, "/noise").write(API_PATH, r#"{"noise": $v}"#).on_air(),
-        Param::number(MODULE, "cinema/noise_level", "M419 · NOISE LEVEL", -60.0, 0.0, "dBFS", 0.5).read(API_PATH, "/noise_db").write(API_PATH, r#"{"noise_db": $v}"#),
+        Parameter::text(MODULE, "cinema/input", "M419 · INPUT").read(API_PATH, "/input/flow").write(API_PATH, r#"{"flow": $v}"#).on_air(),
+        Parameter::options(MODULE, "cinema/mode", "M419 · MODE", &["passive", "steered", "through"]).read(API_PATH, "/mode").write(API_PATH, r#"{"mode": $v}"#).on_air(),
+        Parameter::number(MODULE, "cinema/surround", "M419 · SURROUND DELAY", 0.0, crate::MAXIMUM_SURROUND_DELAY_MILLISECONDS, "ms", 0.5).read(API_PATH, "/surround_ms").write(API_PATH, r#"{"surround_ms": $v}"#),
+        Parameter::options(MODULE, "cinema/format", "M419 · FORMAT", &crate::Format::ALL.map(crate::Format::word)).read(API_PATH, "/format").write(API_PATH, r#"{"format": $v}"#).on_air(),
+        Parameter::options(MODULE, "cinema/noise", "M419 · PINK NOISE", &["off", "L", "R", "C", "LFE1", "LSS", "RSS", "LRS", "RRS", "LTF", "RTF", "LTR", "RTR", "LFE2", "cycle"]).read(API_PATH, "/noise").write(API_PATH, r#"{"noise": $v}"#).on_air(),
+        Parameter::number(MODULE, "cinema/noise_level", "M419 · NOISE LEVEL", -60.0, 0.0, "dBFS", 0.5).read(API_PATH, "/noise_db").write(API_PATH, r#"{"noise_db": $v}"#),
     ];
     for (output, name) in crate::CHANNELS.iter().enumerate() {
-        parameters.push(Param::number(MODULE, format!("cinema/{}/level", name.to_lowercase()), format!("M419 {name} · LEVEL"), -40.0, 12.0, "dB", 0.5).read(API_PATH, format!("/level_db/{output}")).write(API_PATH, format!(r#"{{"level_db": {{"{name}": $v}}}}"#)).on_air());
-        parameters.push(Param::number(MODULE, format!("cinema/{}/delay", name.to_lowercase()), format!("M419 {name} · DELAY"), 0.0, crate::MAXIMUM_OUTPUT_DELAY_MILLISECONDS, "ms", 0.1).read(API_PATH, format!("/delay_ms/{output}")).write(API_PATH, format!(r#"{{"delay_ms": {{"{name}": $v}}}}"#)));
-        parameters.push(Param::boolean(MODULE, format!("cinema/{}/mute", name.to_lowercase()), format!("M419 {name} · MUTE")).read(API_PATH, format!("/mute/{output}")).write(API_PATH, format!(r#"{{"mute": {{"{name}": $v}}}}"#)).on_air());
+        parameters.push(Parameter::number(MODULE, format!("cinema/{}/level", name.to_lowercase()), format!("M419 {name} · LEVEL"), -40.0, 12.0, "dB", 0.5).read(API_PATH, format!("/level_db/{output}")).write(API_PATH, format!(r#"{{"level_db": {{"{name}": $v}}}}"#)).on_air());
+        parameters.push(Parameter::number(MODULE, format!("cinema/{}/delay", name.to_lowercase()), format!("M419 {name} · DELAY"), 0.0, crate::MAXIMUM_OUTPUT_DELAY_MILLISECONDS, "ms", 0.1).read(API_PATH, format!("/delay_ms/{output}")).write(API_PATH, format!(r#"{{"delay_ms": {{"{name}": $v}}}}"#)));
+        parameters.push(Parameter::boolean(MODULE, format!("cinema/{}/mute", name.to_lowercase()), format!("M419 {name} · MUTE")).read(API_PATH, format!("/mute/{output}")).write(API_PATH, format!(r#"{{"mute": {{"{name}": $v}}}}"#)).on_air());
     }
     parameters
 }

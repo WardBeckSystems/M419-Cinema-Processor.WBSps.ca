@@ -10,14 +10,14 @@ publish = false
 # Audio Tap patches that address to its SUB MODULE - core/ folder (WardBeckSystems/Ward-Beck-Audio-Tap#101).
 [dependencies]
 serde_json = { version = "1", features = ["preserve_order"] }
-wbs-log = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "94c5518712edb512dff1b959dd6e868e6d5ca45b" }
-wbs-plugin = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "94c5518712edb512dff1b959dd6e868e6d5ca45b" }
-wbs-mxl = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "94c5518712edb512dff1b959dd6e868e6d5ca45b" }
-wbs-rackio = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "94c5518712edb512dff1b959dd6e868e6d5ca45b" }
+wbs-log = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
+wbs-plugin = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
+wbs-mxl = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
+wbs-rackio = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }
 # the B-chain of each output (the M419B B-Chain EQ, B-Chain-EQ.WBSps.ca)
-wbs-bchain = { git = "https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca", rev = "e8d79658d2fe5e50bd407ff0bf9b9b7b22d32fc7" }
+wbs-bchain = { git = "https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca", rev = "af026a5e7c5769532ac5dff2ca8340dd180b1658" }
 # the LFE / surround filters (Ward-Beck-Plugin-Core filter-design, the shared filter sections)
 wbs-filter-design = { git = "https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core" }
 
 [build-dependencies]
-wbs-plugin-build = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "94c5518712edb512dff1b959dd6e868e6d5ca45b" }
+wbs-plugin-build = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "0df22941891050503d59756e6fcc47556fdf4607" }

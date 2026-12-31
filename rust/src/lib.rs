@@ -27,7 +27,7 @@ pub mod decoder;
 mod plugin;
 mod store;
 mod worker;
-pub use decoder::{channel_of, Cinema, Format, Mode, Noise, Settings, BANDS, CHANNELS, EQ_DB, MAXIMUM_SURROUND_DELAY_MILLISECONDS, MAXIMUM_OUTPUT_DELAY_MILLISECONDS, CHANNEL_COUNT};
+pub use decoder::{channel_of, Cinema, Format, Mode, Noise, Settings, BANDS, CHANNELS, GAIN_RANGE_DECIBELS, MAXIMUM_SURROUND_DELAY_MILLISECONDS, MAXIMUM_OUTPUT_DELAY_MILLISECONDS, CHANNEL_COUNT};
 pub use plugin::plug;
 
 use serde_json::{json, Map, Value};
@@ -172,13 +172,13 @@ pub(crate) fn apply(rack: &mut Rack, body: &Map<String, Value>) -> Result<bool, 
                     match gains {
                         Value::Array(a) if a.len() == BANDS => {
                             for (band, gain) in a.iter().enumerate() {
-                                settings.equaliser[output][band] = number(gain, "eq", -EQ_DB, EQ_DB)?;
+                                settings.equaliser[output][band] = number(gain, "eq", -GAIN_RANGE_DECIBELS, GAIN_RANGE_DECIBELS)?;
                             }
                         }
                         Value::Object(m) => {
                             for (band_text, gain) in m {
                                 let band: usize = band_text.parse().ok().filter(|band_number| (1..=BANDS).contains(band_number)).ok_or_else(|| format!("eq band must be 1 … {BANDS}"))?;
-                                settings.equaliser[output][band - 1] = number(gain, "eq", -EQ_DB, EQ_DB)?;
+                                settings.equaliser[output][band - 1] = number(gain, "eq", -GAIN_RANGE_DECIBELS, GAIN_RANGE_DECIBELS)?;
                             }
                         }
                         _ => return Err(format!("eq {output_name} must be [{BANDS} dB] or {{band: dB}}")),

@@ -9,24 +9,24 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use wbs_mxl::{engine, media_now, ClockedWriter, MxlFlow};
 use wbs_rackio::block_loop::{BlockWorker, Every, Seen};
-use wbs_rackio::{lock, Reader, MAX_BLOCK, MAX_CHANNELS, RING_S};
+use wbs_rackio::{lock, Reader, MAXIMUM_BLOCK, MAXIMUM_CHANNELS, RING_SECONDS};
 
 /// Makes the 13-channel output flow (L R C LFE1 LFE2 Lss Rss Lrs Rrs Ltf Rtf Ltr Rtr; the FORMAT's outputs play). Why: its AES67 (Audio Engineering Society standard 67 for audio over Internet Protocol) transmitter, the DAs and the monitors read it, around the receive lines.
 fn make_out() -> Arc<MxlFlow> {
     let mxl_engine = engine();
-    let flow = Arc::new(MxlFlow::new(&mxl_engine.shm_base_dir(), &mxl_engine.domain_id(), OUT_FLOW, "M419 CINEMA 7.2.4", RATE, CHANNEL_COUNT, RATE as usize * RING_S, 256, "rack"));
+    let flow = Arc::new(MxlFlow::new(&mxl_engine.shared_memory_base_folder(), &mxl_engine.domain_id(), OUT_FLOW, "M419 CINEMA 7.2.4", RATE, CHANNEL_COUNT, RATE as usize * RING_SECONDS, 256, "rack"));
     wbs_mxl::register_flow(flow.clone());
-    wbs_log::info("cinema", &format!("writing {OUT_FLOW} (7.2.4, {CHANNEL_COUNT} channels)"));
+    wbs_log::information("cinema", &format!("writing {OUT_FLOW} (7.2.4, {CHANNEL_COUNT} channels)"));
     flow
 }
 
-/// Gives the samples due at media-clock sample `now`, at most MAX_BLOCK, and moves `clock` past them.
+/// Gives the samples due at media-clock sample `now`, at most MAXIMUM_BLOCK, and moves `clock` past them.
 ///
 /// Why: with no input the clock is the only pace. The time since the last pass, cut to whole samples, lost half a sample
 /// on average at each pass: at 460 passes a second the output fell 200 samples a second behind, and its flow was set back
 /// to the clock, an underrun, each 12 s. `clock` counts from one place, so no part of a sample is lost.
 fn due(clock: &mut ClockedWriter, now: u64) -> usize {
-    let due_frames = clock.due(now, RATE).min(MAX_BLOCK);
+    let due_frames = clock.due(now, RATE).min(MAXIMUM_BLOCK);
     clock.place(now, due_frames, RATE);
     due_frames
 }
@@ -113,8 +113,8 @@ impl Worker {
             return;
         }
         let failure = match Reader::open(&self.source) {
-            Some(opened) if (1..=MAX_CHANNELS).contains(&opened.channels()) => self.take_input(opened),
-            Some(opened) => format!("{}: {} channels (1 … {MAX_CHANNELS})", self.source, opened.channels()),
+            Some(opened) if (1..=MAXIMUM_CHANNELS).contains(&opened.channels()) => self.take_input(opened),
+            Some(opened) => format!("{}: {} channels (1 … {MAXIMUM_CHANNELS})", self.source, opened.channels()),
             None => format!("{} not found", self.source),
         };
         lock(rack()).error = failure;
@@ -131,18 +131,18 @@ impl Worker {
         message
     }
 
-    /// Reads the new frames of the input, at most MAX_BLOCK (None: the input gives no head, and is let go).
+    /// Reads the new frames of the input, at most MAXIMUM_BLOCK (None: the input gives no head, and is let go).
     fn read_input(&mut self) -> Option<Block> {
         let open_reader = self.reader.as_ref()?;
         let Some(head) = open_reader.head() else {
             self.reader = None;
             return None;
         };
-        let ring_length = open_reader.len().max(1);
+        let ring_length = open_reader.ring_length().max(1);
         let mut available = (head + ring_length - self.cursor) % ring_length;
-        if available > MAX_BLOCK {
-            self.cursor = (head + ring_length - MAX_BLOCK) % ring_length;
-            available = MAX_BLOCK;
+        if available > MAXIMUM_BLOCK {
+            self.cursor = (head + ring_length - MAXIMUM_BLOCK) % ring_length;
+            available = MAXIMUM_BLOCK;
         }
         let block = open_reader.read(self.cursor, available);
         self.cursor = (self.cursor + available) % ring_length;

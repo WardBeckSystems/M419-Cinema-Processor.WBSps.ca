@@ -69,7 +69,7 @@ const LFE2: usize = 12;
 /// −3 decibels. Why: every fold and share keeps the power.
 const MINUS_THREE_DECIBELS: f64 = std::f64::consts::FRAC_1_SQRT_2;
 /// The bands of each output's B-chain and their gain range: the M419B's (wbs-bchain).
-pub use wbs_bchain::{BANDS, EQ_DB};
+pub use wbs_bchain::{BANDS, GAIN_RANGE_DECIBELS};
 /// The longest surround delay, milliseconds.
 pub const MAXIMUM_SURROUND_DELAY_MILLISECONDS: f64 = 30.0;
 /// The longest output DELAY, milliseconds. Why: about 17 m of room to align.
@@ -366,7 +366,7 @@ impl Cinema {
 
     /// Gives the B-chain's response of output `output` at `frequency_hertz`, decibels. Why: the face draws it; the tests check it.
     pub fn equaliser_decibels(&self, output: usize, frequency_hertz: f64) -> f64 {
-        self.bchain[output].db(frequency_hertz)
+        self.bchain[output].decibels_at(frequency_hertz)
     }
 
     /// The outputs the noise steps round: those the FORMAT plays. Why: CYCLE walks the room's loudspeakers only.

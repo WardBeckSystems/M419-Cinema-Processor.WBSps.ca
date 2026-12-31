@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use wbs_mxl::{engine, MxlFlow};
 use wbs_rackio::block_loop::BlockWorker;
-use wbs_rackio::{lock, Reader, RING_S};
+use wbs_rackio::{lock, Reader, RING_SECONDS};
 
 /// The media clock of the test, in samples. It moves only when the test moves it.
 static NOW: AtomicU64 = AtomicU64::new(1_000_000_000);
@@ -21,7 +21,7 @@ fn time_of_the_test(_rate: u32) -> u64 {
 /// Gives a registered flow that has its ring and keeps its own place.
 fn source_flow(id: &str) -> Arc<MxlFlow> {
     let media_engine = engine();
-    let flow = Arc::new(MxlFlow::new(&media_engine.shm_base_dir(), &media_engine.domain_id(), id, id, RATE, 2, RATE as usize * RING_S, 256, "rack"));
+    let flow = Arc::new(MxlFlow::new(&media_engine.shared_memory_base_folder(), &media_engine.domain_id(), id, id, RATE, 2, RATE as usize * RING_SECONDS, 256, "rack"));
     flow.birth();
     flow.set_clock_locked(false);
     wbs_mxl::register_flow(flow.clone());
