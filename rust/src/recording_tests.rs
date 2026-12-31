@@ -103,8 +103,10 @@ impl Room {
     /// Gives the digest of the output until now, and the input, the meters and the error of GET /api/cinema.
     fn result(&self) -> Value {
         let status = crate::status();
+        // The sum with zero has no sign: `max` of the two zeros gives either one, by how the compiler builds it.
+        let steer: Vec<f64> = status["steer"].as_array().into_iter().flatten().filter_map(Value::as_f64).map(|gain| gain + 0.0).collect();
         // As text: no reading of numbers can change it.
-        json!({"flows": self.recording.digests(), "input": status["input"].to_string(), "dbfs": status["output"]["dbfs"].to_string(), "steer": status["steer"].to_string(), "error": status["error"]})
+        json!({"flows": self.recording.digests(), "input": status["input"].to_string(), "dbfs": status["output"]["dbfs"].to_string(), "steer": json!(steer).to_string(), "error": status["error"]})
     }
 }
 
