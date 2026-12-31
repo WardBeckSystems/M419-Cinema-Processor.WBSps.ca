@@ -20,9 +20,9 @@
 
 import { dotName } from '../../src/views/xtm/lib/dot-name';
 import { openDotMenu, dotMenuOpenFrom, closeDotMenu, type DotChoice } from '../../src/views/xtm/lib/dot-select';
-import { stepHtml, paintStep, stepScreenClick, type StepOpt } from '../../src/views/xtm/lib/dot-step';
+import { stepHtml, paintStep, stepScreenClick, type StepOption } from '../../src/views/xtm/lib/dot-step';
 import { elmaKnobSvg, panelHtml, installKnobDefs, toT, fromT, type Panel, type PanelKnob } from '../../src/modules/insert-rack';
-import { knobDragT, wheelT } from '../../src/modules/knob-drag';
+import { knobDragTravel, wheelTravel } from '../../src/modules/knob-drag';
 import { Pod22Rack8 } from '../../src/meters/pod22';
 import { racks } from '../../src/audio/engine/racks';
 import { cinema, CHANNELS, PAIRS, FORMATS, channelIndex, plays, MAXIMUM_SURROUND_DELAY_MILLISECONDS, MAXIMUM_OUTPUT_DELAY_MILLISECONDS } from './cinema';
@@ -69,18 +69,18 @@ const key = (attribute: string, label: string, on: boolean, title: string, red =
  * knob as the DR"). Why: the panel draws it, the drag law (knob-drag.ts) turns it by the same range.
  */
 const NOISE_KNOB: PanelKnob = {
-  kind: 'knob', key: 'noise_db', label: 'NOISE LEVEL', at: [17, 20], d: 18, barrel: true, cap: 'white', min: -60, max: 0, step: 0.5, unit: 'dBFS',
+  kind: 'knob', key: 'noise_db', label: 'NOISE LEVEL', at: [17, 20], diameter: 18, barrel: true, cap: 'white', minimum: -60, maximum: 0, step: 0.5, unit: 'dBFS',
   ticks: 7, scale: [[-60, '-60'], [-40, '-40'], [-20, '-20'], [0, '0']], fmt: (value: number) => `${value.toFixed(1)} dBFS`,
 };
 /** The panel of the big knob, its LEVEL silk under it. */
-const NOISE_PANEL: Panel = { w: 34, top: 38, bottom: 0, items: [NOISE_KNOB, { kind: 'text', at: [17, 2.5], s: 'LEVEL', size: 2.6 }] };
+const NOISE_PANEL: Panel = { width: 34, top: 38, bottom: 0, items: [NOISE_KNOB, { kind: 'text', at: [17, 2.5], text: 'LEVEL', size: 2.6 }] };
 /** The id of the M419's panel parts (data-ir-mod). */
 const MODULE_ID = 'M419';
 
 /** The states of the PINK NOISE ring: OFF, each output the FORMAT plays (the room's order), CYCLE. Why: a ring, not 15 keys (setting rings). */
-const noiseOptions = (): StepOpt[] => [
+const noiseOptions = (): StepOption[] => [
   ['off', 'OFF', 'PINK NOISE off', ['OFF', 'NOISE']],
-  ...PAIRS.flat().filter((outputName) => plays(cinema.state.format, outputName)).map((outputName): StepOpt => [outputName, outputName, `PINK NOISE on ${outputName} alone`, [outputName, 'ALONE']]),
+  ...PAIRS.flat().filter((outputName) => plays(cinema.state.format, outputName)).map((outputName): StepOption => [outputName, outputName, `PINK NOISE on ${outputName} alone`, [outputName, 'ALONE']]),
   ['cycle', 'CYCLE', `PINK NOISE round the ${cinema.state.format} room's outputs, 4 s each`, ['CYCLE', 'ROUND']],
 ];
 
@@ -219,7 +219,7 @@ export class CinemaView {
     if (!cinema.online) return;
     if (target.closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)) {
       this.held = true;
-      knobDragT(pointerEvent, target.closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)!, NOISE_KNOB, toT(NOISE_KNOB, cinema.state.noise_db), (place) => this.noiseTo(place, false), () => { this.held = false; this.noiseTo(toT(NOISE_KNOB, cinema.state.noise_db), true); });
+      knobDragTravel(pointerEvent, target.closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)!, NOISE_KNOB, toT(NOISE_KNOB, cinema.state.noise_db), (place) => this.noiseTo(place, false), () => { this.held = false; this.noiseTo(toT(NOISE_KNOB, cinema.state.noise_db), true); });
       return;
     }
     for (const part of this.parts) if (part.press?.(pointerEvent)) { this.held = true; return; }
@@ -230,7 +230,7 @@ export class CinemaView {
     if (!cinema.online) return;
     if ((wheelEvent.target as HTMLElement).closest(`.ir-knob[data-ir-mod="${MODULE_ID}"]`)) {
       wheelEvent.preventDefault();
-      const delta = wheelT(wheelEvent, NOISE_KNOB);
+      const delta = wheelTravel(wheelEvent, NOISE_KNOB);
       if (delta) this.noiseTo(toT(NOISE_KNOB, cinema.state.noise_db) + delta, true);
       return;
     }
