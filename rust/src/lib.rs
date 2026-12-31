@@ -42,6 +42,7 @@ pub const OUT_FLOW: &str = "wbs-cinema-out";
 pub const RATE: u32 = 48000;
 
 /// The rack: the input, the settings, the meters and the last error.
+#[derive(Clone)]
 pub(crate) struct Rack {
     pub flow: String,
     pub label: String,
@@ -85,7 +86,9 @@ fn channel(name: &str) -> Result<usize, String> {
 
 /// Gives the body of GET /api/cinema. Why: the face, the parameters and the signal path read it.
 pub fn status() -> Value {
-    status_of(&lock(rack()))
+    // The audio thread waits for this lock: it is held for a copy only, and the text is built after that.
+    let rack = lock(rack()).clone();
+    status_of(&rack)
 }
 
 /// Gives the GET /api/cinema body of rack `rack`. Why: `status` gives the live rack's, the tests a rack of their own.
