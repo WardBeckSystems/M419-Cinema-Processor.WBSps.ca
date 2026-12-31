@@ -15,7 +15,7 @@ wbs-plugin = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core",
 wbs-mxl = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
 wbs-rackio = { git = "https://github.com/WardBeckSystems/Ward-Beck-Module-Core", rev = "a3076b9d93e51dbed56ae4470534479495d7fb05" }
 # the B-chain of each output (the M419B B-Chain EQ, B-Chain-EQ.WBSps.ca)
-wbs-bchain = { git = "https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca", rev = "af026a5e7c5769532ac5dff2ca8340dd180b1658" }
+wbs-bchain = { git = "https://github.com/WardBeckSystems/M419B-B-Chain-EQ.WBSps.ca", rev = "fe0ae33db2199c85c3b5d3340c7dcd6578d0919b" }
 # the LFE / surround filters (Ward-Beck-Plugin-Core filter-design, the shared filter sections)
 wbs-filter-design = { git = "https://github.com/WardBeckSystems/Ward-Beck-Plugin-Core" }
 
