@@ -1,7 +1,7 @@
 [package]
 name = "wbs-cinema"
 description = "M419 Cinema Processor: a matrixed stereo pair (Lt / Rt) decoded to 5.1 … 7.2.4 (passive, steered or through), per output a 31-band B-chain (wbs-bchain), delay, level; pink noise per output; one MXL flow in, wbs-cinema-out (13 channels) out"
-version = "26.12.30"
+version = "26.12.31"
 edition = "2021"
 license = "Apache-2.0"
 publish = false
