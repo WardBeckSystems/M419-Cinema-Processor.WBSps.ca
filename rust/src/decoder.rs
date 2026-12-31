@@ -42,7 +42,7 @@
 
 use wbs_bchain::BChain;
 use wbs_filter_design::biquad::Cascade;
-use wbs_filter_design::proto::{self, Family, Kind};
+use wbs_filter_design::prototype::{self, Family, Kind};
 
 /// The number of outputs. Why: 7.2.4 = seven bed, two LFE, four heights.
 pub const CHANNEL_COUNT: usize = 13;
@@ -348,8 +348,8 @@ impl Cinema {
         self.rate = rate.max(8000);
         let sample_rate = self.rate as f64;
         self.envelope_coefficient = (-1.0 / (0.020 * sample_rate)).exp();
-        self.lfe.set(&proto::design(Family::LinkwitzRiley, 4, Kind::LowPass, 120.0, sample_rate));
-        self.surround_lp.set(&proto::design(Family::Butterworth, 2, Kind::LowPass, 7000.0, sample_rate));
+        self.lfe.set(&prototype::design(Family::LinkwitzRiley, 4, Kind::LowPass, 120.0, sample_rate));
+        self.surround_lp.set(&prototype::design(Family::Butterworth, 2, Kind::LowPass, 7000.0, sample_rate));
         self.line = vec![0.0; (MAXIMUM_SURROUND_DELAY_MILLISECONDS * 1e-3 * sample_rate) as usize + 2];
         self.surround_write = 0;
         self.out_line = vec![vec![0.0; (MAXIMUM_OUTPUT_DELAY_MILLISECONDS * 1e-3 * sample_rate) as usize + 2]; CHANNEL_COUNT];
