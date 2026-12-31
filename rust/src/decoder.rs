@@ -376,7 +376,7 @@ impl Cinema {
 
     /// Processes one block: `input` planar (2 channels: Left total Right total; 1: mono into C; 6 / 8 / 10 / 12 / 13: a 5.1 … 7.2.4 for
     /// THROUGH), `out` thirteen planar channels of `frame_count` frames (resized here once). Why: the worker's block.
-    pub fn process(&mut self, rate: u32, input: &[Vec<f64>], frame_count: usize, out: &mut [Vec<f64>; CHANNEL_COUNT]) {
+    pub fn process<Sample: Copy + Into<f64>>(&mut self, rate: u32, input: &[Vec<Sample>], frame_count: usize, out: &mut [Vec<f64>; CHANNEL_COUNT]) {
         if rate != self.rate && rate > 0 {
             self.set_rate(rate);
         }
@@ -385,7 +385,7 @@ impl Cinema {
         }
         let sample_rate = self.rate as f64;
         let fmt = self.settings.format;
-        let get = |channel_index: usize, frame: usize| input.get(channel_index).and_then(|samples| samples.get(frame)).copied().unwrap_or(0.0);
+        let get = |channel_index: usize, frame: usize| input.get(channel_index).and_then(|samples| samples.get(frame)).map_or(0.0, |sample| (*sample).into());
         let wide = Format::of_width(input.len());
         let mode = match (self.settings.mode, wide) {
             (Mode::Through, None) => Mode::Steered,
@@ -398,7 +398,9 @@ impl Cinema {
         // the decoded surround is shared by m outputs a side: side, rear, top front, top rear
         let surround_share_count = 1 + fmt.rears() as usize + 2 * fmt.heights() as usize;
         let share = 1.0 / (surround_share_count as f64).sqrt();
-        let played: Vec<usize> = self.played().collect();
+        // An array: a block allocates nothing.
+        let mut played = [0; CHANNEL_COUNT];
+        let played_count = self.played().zip(&mut played).map(|(output, place)| *place = output).count();
         for frame_index in 0..frame_count {
             let mut frame_outputs = [0.0f64; CHANNEL_COUNT];
             if let (Mode::Through, Some(from)) = (mode, wide) {
@@ -445,7 +447,7 @@ impl Cinema {
             let on = match self.settings.noise {
                 Noise::Off => None,
                 Noise::On(output) => Some(output),
-                Noise::Cycle => Some(played[((self.sample_clock as f64 / sample_rate / NOISE_STEP_SECONDS) as usize) % played.len()]),
+                Noise::Cycle => Some(played[((self.sample_clock as f64 / sample_rate / NOISE_STEP_SECONDS) as usize) % played_count]),
             };
             if let Some(noise_output) = on {
                 let pink_sample = self.pink.next() * 10f64.powf(self.settings.noise_decibels / 20.0);

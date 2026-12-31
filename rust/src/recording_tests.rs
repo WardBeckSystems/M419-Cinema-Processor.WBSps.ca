@@ -8,7 +8,7 @@
 //! recording: `WBS_RECORD_FILE=<file>`.
 
 use super::pass_tests::rack_in_use;
-use super::Worker;
+use super::{CinemaClerk, Worker};
 use crate::{rack, OUT_FLOW, SET_REV};
 use serde_json::{json, Map, Value};
 use std::sync::atomic::Ordering;
@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use wbs_pass_proof::{Noise, Recording, TestClock};
 use wbs_rackio::block_loop::BlockWorker;
 use wbs_rackio::lock;
+use wbs_rackio::opener::Opener;
 
 /// The time between two passes, and its frames at 48 kHz.
 const STEP: Duration = Duration::from_millis(2);
@@ -49,7 +50,7 @@ impl Room {
         SET_REV.fetch_add(1, Ordering::AcqRel);
         TestClock::start_again();
         let source = Noise::new("test-room", 2, 0.3);
-        let worker = Worker::new(TestClock::now, TestClock::media_now);
+        let worker = Worker::new(TestClock::now, TestClock::media_now, Opener::new(1));
         let mut recording = Recording::new(OUT_FLOW);
         recording.follow();
         Room { worker, source, recording, pass: 0, times: Vec::new() }
@@ -66,7 +67,9 @@ impl Room {
     }
 
     /// Does one look of the opener thread. Why: the test has no thread, so that each run is the same.
-    pub(super) fn look(&self) {}
+    pub(super) fn look(&self) {
+        self.worker.opener.desk().look(TestClock::now(), &mut CinemaClerk);
+    }
 
     /// Moves the clock one step on, and writes the source when it `runs`.
     pub(super) fn feed(&mut self, runs: bool) {
