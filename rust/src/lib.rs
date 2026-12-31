@@ -121,7 +121,9 @@ pub fn devices() -> Vec<wbs_plugin::Device> {
     vec![
         wbs_plugin::Device {
             id: "in".into(), label: "M419 INPUT".into(), kind: "cinema-input".into(), on: !rack.flow.is_empty(),
-            reads: (!rack.flow.is_empty()).then(|| rack.flow.clone()).into_iter().collect(), endpoints: vec!["/api/cinema#in".into()], ..Default::default()
+            reads: (!rack.flow.is_empty()).then(|| rack.flow.clone()).into_iter().collect(), endpoints: vec!["/api/cinema#in".into()],
+            // one input place, listed also while nothing is connected (XTM (Ward-Beck XTM console) issue 260)
+            extra: json!({"input_places": 1}), ..Default::default()
         },
         wbs_plugin::Device {
             id: "out".into(), label: format!("M419 {}", rack.settings.format.word()), kind: "cinema-output".into(), on: !rack.flow.is_empty() || rack.settings.noise != Noise::Off,
