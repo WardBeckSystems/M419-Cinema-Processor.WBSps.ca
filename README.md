@@ -75,6 +75,140 @@ MONITORING ▸ CINEMA bucket. Its output meters on the face's own bars (one per 
 first 6 channels are a 5.1, its first 8 a 7.1, its first 12 a 7.1.4, so any 5.1 or 7.1 reader reads it right. The
 FORMAT says which outputs play; the others are silent.
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M419 Cinema Processor
+
+#### What it is for
+
+The M419 feeds the loudspeakers of a cinema. It makes surround sound from a stereo film track, or fits a surround programme to the loudspeakers of the room.
+
+#### How it works
+
+The Audio Tap runs the M419. Lt and Rt are the two channels of a stereo film track that hold four: left, right, centre and surround. The M419 decodes them, makes the LFE (low-frequency effects) from the tones below 120 Hz, and sends 13 channels to the flow wbs-cinema-out. The M419B equalizer, the TRIM, the DELAY and the MUTE of each output follow.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **INPUT** | Shows the source. Click it to pick a flow with a rate of 48 kHz: two channels for PASSIVE and STEERED, 6 to 13 for THROUGH. |
+| 2 | **Input bar** | Shows the level of the input. |
+| 3 | **PASSIVE** | Decodes with fixed sums: L is Lt, R is Rt, C is their sum, S is their difference. |
+| 4 | **STEERED** | Decodes and moves each sound to its own channel, so less leaks to the others. The module starts here. |
+| 5 | **THROUGH** | Passes a surround input and fits it to the FORMAT. |
+| 6 | **L, R, C, S** | These four lamps show where the decoder steers the sound now. |
+| 7 | **FORMAT** | Selects the loudspeakers of the room: 5.1, 7.1, 5.1.4, 7.1.4 or 7.2.4. It starts at 5.1. Channels that the room does not have go to the nearest loudspeakers. |
+| 8 | **SURROUND DELAY** | Makes the surround channels late, from 0 to 30 ms. It starts at 15 ms. A double-click sets it back. |
+| 9 | **PINK NOISE** | Sends test noise to one output, or to each output for 4 s with CYCLE. BACK and NEXT step through the list. It starts at OFF. |
+| 10 | **NOISE LEVEL** | Sets the level of the test noise, from −60 to 0 dBFS. It starts at −20 dBFS. |
+
+#### How to play a stereo film track in surround
+
+1. Click INPUT and pick the flow with Lt and Rt.
+2. Push the FORMAT of the room.
+3. Push STEERED.
+4. Turn SURROUND DELAY until the voices come only from the front.
+5. Look that the lamp C lights on the dialogue.
+
+**Result:** The dialogue comes from the centre, and the room sound comes from the surrounds.
+
+#### How to play a surround programme
+
+1. Click INPUT and pick the flow with 6 to 13 channels.
+2. Push THROUGH.
+3. Push the FORMAT of the room.
+4. Look at the bars of the output modules.
+
+**Result:** Each loudspeaker of the FORMAT plays its channel.
+
+#### How to line up the levels of the loudspeakers
+
+1. Set NOISE LEVEL to −20 dBFS.
+2. Step PINK NOISE to L.
+3. Measure the level at the listening place.
+4. Turn TRIM of the output until the level is correct.
+5. Step PINK NOISE to the next output and do the same.
+6. Step PINK NOISE to OFF.
+
+**Result:** All loudspeakers have the correct level.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| INPUT shows NO TAP. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+| Noise comes from the loudspeakers and not the film. | PINK NOISE is on. | Step PINK NOISE to OFF. |
+| A flow is not in the list of INPUT. | Its rate is not 48 kHz. | Send the source at 48 kHz. |
+| The dialogue comes from the surrounds. | SURROUND DELAY is too short for this room. | Turn SURROUND DELAY up. |
+
+#### Good to know
+
+- The surround channels of the decoder have no tones above 7 kHz.
+- The three M419B modules in this view set the tone of each output.
+
+### M419 Cinema Processor Outputs
+
+#### What it is for
+
+These modules set the level, the delay and the mute of each loudspeaker output of the M419. There is one module for each pair, such as L R, and one for C alone.
+
+#### How it works
+
+The output modules have no RECEIVER. They take the sound from the M419 Cinema Processor in the same view, after its decoder and the M419B equalizer. All outputs go to the flow wbs-cinema-out.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Bars** | Show the level of each output of the module. |
+| 2 | **Output name** | Names the output. It is green while the output plays, red while it is muted, and dark when the FORMAT does not have it. |
+| 3 | **TRIM** | Sets the level of the output, from −40 to +12 dB. It starts at 0 dB. The screen below shows the value. A double-click sets it back. |
+| 4 | **DELAY** | Makes the output late, from 0 to 50 ms. It starts at 0 ms. The screen below shows the value. A double-click sets it back. |
+| 5 | **NOISE** | Lights while PINK NOISE of the M419 plays on this output. |
+| 6 | **MUTE** | Silences the output. The key is lit while the output is muted. |
+
+#### How to match a loudspeaker to the others
+
+1. On the M419, step PINK NOISE to this output.
+2. Look that its NOISE lamp lights.
+3. Measure the level at the listening place.
+4. Turn TRIM until the level is the same as the other loudspeakers.
+5. On the M419, step PINK NOISE to OFF.
+
+**Result:** The loudspeaker is as loud as the others.
+
+#### How to correct a loudspeaker that is too near
+
+1. Measure the distance from the listener to the farthest loudspeaker.
+2. Measure the distance to this loudspeaker.
+3. Turn DELAY up by 2.9 ms for each metre of difference.
+
+**Result:** The sound of both loudspeakers arrives together.
+
+#### How to find a bad loudspeaker
+
+1. Play a programme.
+2. Push MUTE on all outputs but one.
+3. Listen, then push MUTE again to move to the next output.
+
+**Result:** You hear one loudspeaker at a time.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The name of the output is dark. | The FORMAT of the M419 does not have this output. | Push a FORMAT with this output on the M419. |
+| The name is red and there is no sound. | MUTE is in. | Push MUTE until its light goes out. |
+| The name is green, but the bar does not move. | The channel has no sound now. | Step PINK NOISE of the M419 to this output for a test. |
+
+#### Good to know
+
+- TRIM and DELAY work on one output only, also when the output is part of a pair.
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
