@@ -25,6 +25,7 @@ import { elmaKnobSvg, panelHtml, installKnobDefs, toT, fromT, type Panel, type P
 import { knobDragTravel, wheelTravel } from '../../src/modules/knob-drag';
 import { Pod22Rack8 } from '../../src/meters/pod22';
 import { racks } from '../../src/audio/engine/racks';
+import { heldPick, pickWindow } from '../../src/modules/flow-options';
 import { cinema, CHANNELS, PAIRS, FORMATS, channelIndex, plays, MAXIMUM_SURROUND_DELAY_MILLISECONDS, MAXIMUM_OUTPUT_DELAY_MILLISECONDS } from './cinema';
 import './cinema.css';
 import { escapeMarkup } from '../../src/core/escape-markup';
@@ -87,7 +88,8 @@ const noiseOptions = (): StepOption[] => [
 /** The M419 module (two units). */
 function mainHtml(): string {
   const state = cinema.state;
-  const name = !cinema.online ? 'NO TAP' : state.input.flow ? (state.input.label || state.input.flow) : 'NO INPUT';
+  // A flow that is gone stays picked: its name and GONE, never its id (src/modules/flow-options.ts, XTM (Ward-Beck XTM console) issue 444).
+  const name = !cinema.online ? 'NO TAP' : state.input.flow ? pickWindow(state.input.flow, state.input.label, 16, 1).text : 'NO INPUT';
   // An error (each is about the input) shows on the INPUT screen, not on a row of its own: a row moved every other row
   // and pushed the module past its foot (user, 2026-12-31: "The M419 shifts height with every change").
   const screenText = state.error ? state.error.toUpperCase() : name;
@@ -157,6 +159,7 @@ export class CinemaView {
   build(): this {
     installKnobDefs();
     cinema.onChange(() => this.render());
+    racks.onChange(() => this.render()); // a flow that goes or returns: GONE, or its name again
     cinema.onLevels(() => this.levels());
     cinema.watch(this.element);
     racks.watch(this.element); // the input list needs the MXL (Media eXchange Layer) flows
@@ -284,7 +287,7 @@ export class CinemaView {
       const choices: DotChoice[] = [{ value: '', label: 'NONE' }, ...racks.flows
         .filter((flow) => flow.id !== 'wbs-cinema-out' && flow.rate === 48000)
         .map((flow) => ({ value: flow.id, label: `${flow.label || flow.id} (${flow.channels})`, title: flow.id }))];
-      openDotMenu(inputScreen, choices, cinema.state.input.flow, (flowId) => cinema.set({ flow: flowId }), undefined, 'M419 input');
+      openDotMenu(inputScreen, heldPick('cinema', choices, cinema.state.input.flow, cinema.state.input.label), cinema.state.input.flow, (flowId) => cinema.set({ flow: flowId }), undefined, 'M419 input');
     }
   }
 }
